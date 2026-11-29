@@ -559,7 +559,6 @@ app.post('/api/shop/buy', auth, (req, res) => {
   const user = users.find(u => u.id === req.user.id);
   if (!user) return res.status(404).json({ error: 'User not found' });
   syncUserRewards(user);
-  const { itemCode, adId } = req.body;
     const { itemCode, adId, category } = req.body;
   const item = SHOP_CATALOG[itemCode];
   if (!item) return res.status(400).json({ error: 'Invalid item' });
