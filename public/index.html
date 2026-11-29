@@ -1229,11 +1229,13 @@ async function toggleTreasureChest() {
       const dLeft = Math.floor(hrsLeft / 24);
       const hRem = hrsLeft % 24;
       const timerTxt = isEl ? `Λήγει σε: ${dLeft}η ${hRem}ώ` : `Expires in: ${dLeft}d ${hRem}h`;
-      const adSelect = it.code === 'slot_1' ? '' : `<select id="selAd_${it.id}" style="padding:4px 6px; border-radius:6px; border:1px solid #d4a63a; background:#091f14; color:#fff; font-size:12px; max-width:150px;">${activeAds.length ? activeAds.map(a => `<option value="${a.id}">${a.title}</option>`).join('') : `<option value="">${isEl ? 'Χωρίς αγγελία' : 'No active ad'}</option>`}</select>`;
+            const targetSelect = it.code === 'slot_1'
+        ? `<select id="selCat_${it.id}" style="padding:4px 6px; border-radius:6px; border:1px solid #d4a63a; background:#091f14; color:#fff; font-size:12px; max-width:165px;"><option value="">${isEl ? '— Κατηγορία —' : '— Category —'}</option>${dezoCategories.map(c => `<option value="${c.id}">${isEl ? c.el : c.en}</option>`).join('')}</select>`
+        : `<select id="selAd_${it.id}" style="padding:4px 6px; border-radius:6px; border:1px solid #d4a63a; background:#091f14; color:#fff; font-size:12px; max-width:150px;">${activeAds.length ? activeAds.map(a => `<option value="${a.id}">${a.title}</option>`).join('') : `<option value="">${isEl ? 'Χωρίς αγγελία' : 'No active ad'}</option>`}</select>`;
       return `<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; margin-bottom:6px; background:rgba(255,255,255,0.06); border:1px solid rgba(212,166,58,0.3); border-radius:8px;">
         <div><strong style="color:#ffe07d;">${isEl ? it.label_el : it.label_en}</strong> <span style="font-size:11px; color:#a8d5ba; margin-left:6px;">(${timerTxt})</span></div>
         <div style="display:flex; align-items:center; gap:6px;">
-          ${adSelect}
+          ${targetSelect}
           <button onclick="applyTreasureItem('${it.id}', '${it.code}')" style="padding:5px 12px; background:linear-gradient(180deg, #4ade80 0%, #16a34a 100%); color:#052e16; font-weight:800; border:none; border-radius:6px; cursor:pointer; font-size:12px;">${isEl ? 'Εφαρμογή' : 'Apply'}</button>
         </div>
       </div>`;
@@ -1244,11 +1246,15 @@ async function toggleTreasureChest() {
 async function applyTreasureItem(itemId, code) {
   const isEl = lang === 'el';
   const adId = code === 'slot_1' ? null : document.getElementById('selAd_' + itemId)?.value;
+  const category = code === 'slot_1' ? document.getElementById('selCat_' + itemId)?.value : null;
+  if (code === 'slot_1' && !category) {
+    return alert(isEl ? 'Επιλέξτε πρώτα κατηγορία για τη νέα θέση!' : 'Please select a category for the new slot first!');
+  }
   if (code !== 'slot_1' && !adId) {
     return alert(isEl ? 'Δημοσιεύστε πρώτα μια ενεργή αγγελία!' : 'Please publish an active listing first!');
   }
   try {
-    await api('/api/treasure/use', { method: 'POST', body: JSON.stringify({ itemId, adId }) });
+    await api('/api/treasure/use', { method: 'POST', body: JSON.stringify({ itemId, adId, category }) });
     alert(isEl ? 'Το δώρο ενεργοποιήθηκε με επιτυχία!' : 'Reward activated successfully!');
     treasureChestOpen = false;
     await showCabinet();
