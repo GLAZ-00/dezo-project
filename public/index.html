@@ -856,13 +856,14 @@ async function postAd() {
       photoUrls = data.urls || [];
     }
   }
-  const subCatSelect = document.getElementById('adSubCat');
+    const subCatSelect = document.getElementById('adSubCat');
   const subCategoryValue = subCatSelect ? subCatSelect.value : 'Άλλο';
-  await api('/api/ads', { method: 'POST', body: JSON.stringify({
-    title: document.getElementById('adTitle').value,
-    category: document.getElementById('adCat').value,
-    subcategory: subCategoryValue,
-          price: document.getElementById('adPrice').value,
+  try {
+    await api('/api/ads', { method: 'POST', body: JSON.stringify({
+      title: document.getElementById('adTitle').value,
+      category: document.getElementById('adCat').value,
+      subcategory: subCategoryValue,
+      price: document.getElementById('adPrice').value,
       city: (() => {
         const c = document.getElementById('adCitySelect').value;
         const z = document.getElementById('adZoneSelect').value;
@@ -870,9 +871,18 @@ async function postAd() {
         return z === 'Άλλη περιοχή' ? (s ? `${c} — ${s}` : c) : (s ? `${c} — ${z} (${s})` : `${c} — ${z}`);
       })(),
       description: document.getElementById('adDesc').value,
-    photos: photoUrls
-  })});
-      btn.disabled = false; btn.textContent = tr('publishBtn');
+      photos: photoUrls
+    })});
+  } catch (err) {
+    btn.disabled = false; btn.textContent = tr('publishBtn');
+    if (String(err.message).includes('NO_SLOTS')) {
+      return alert(lang === 'el'
+        ? '⚠️ Έχετε συμπληρώσει τις 2 δωρεάν θέσεις σε αυτή την κατηγορία (για 30 ημέρες).\n\nΑγοράστε επιπλέον θέση (+1 Θέση = 4 DC) από το «VIP Υπηρεσίες» στο γραφείο σας!'
+        : '⚠️ You reached the limit of 2 free slots in this category (for 30 days).\n\nBuy an extra slot (+1 Slot = 4 DC) in "Boost Shop" inside your office!');
+    }
+    return alert(lang === 'el' ? 'Σφάλμα δημοσίευσης' : 'Error publishing ad');
+  }
+  btn.disabled = false; btn.textContent = tr('publishBtn');
   closeModal('postModal');
       const isAdminUser = currentUser?.email === 'admin@dezo.gr' || currentUser?.name?.trim().toUpperCase() === 'ALEX';
     if (!isAdminUser && !currentUser?.vip && photoUrls.length > 3) {
@@ -1885,9 +1895,14 @@ function renderEditPhotosGrid() {
       ${idx > 0 && idx < arr.length - 1 ? `<button type="button" onclick="swapEditPhotos(${idx}, ${idx + 1})" style="position:absolute; bottom:2px; right:2px; background:#1976d2; color:#fff; border:none; border-radius:4px; font-size:10px; padding:2px 5px; cursor:pointer;">⇄</button>` : ''}
       ${(idx > 0 || !window._editFirstLocked) && arr.length > 1 ? `<button type="button" onclick="removeEditPhoto(${idx})" style="position:absolute; top:2px; right:2px; background:#e53935; color:#fff; border:none; border-radius:4px; font-size:10px; padding:1px 4px; cursor:pointer;">✕</button>` : ''}
     </div>
-  `).join('');
-  if (arr.length < 6) {
-    html += `<div id="editAddPhotoBtn" onclick="document.getElementById('editAdFiles').click()" style="width:76px; height:76px; border:2px dashed var(--primary); border-radius:8px; display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; color:var(--primary); background:#f4faf4; font-weight:700; font-size:11px; text-align:center;"><span style="font-size:20px; line-height:1;">+ 📷</span><span>${isEl ? 'Προσθήκη' : 'Add'}</span></div>`;
+    `).join('');
+  const freePaidSlots = Math.max(0, maxAllowed - arr.length);
+  for (let s = 0; s < freePaidSlots; s++) {
+    const slotNum = arr.length + s + 1;
+    html += `<div onclick="document.getElementById('editAdFiles').click()" style="width:76px; height:76px; border:2px dashed var(--primary); border-radius:8px; display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; color:var(--primary); background:#f4faf4; font-weight:700; font-size:11px; text-align:center;"><span style="font-size:18px; line-height:1;">+ 📷</span><span>${isEl ? 'Θέση ' + slotNum : 'Slot ' + slotNum}</span></div>`;
+  }
+  if (maxAllowed < 6 && arr.length < 6) {
+    html += `<div id="editAddPhotoBtn" onclick="document.getElementById('editAdFiles').click()" style="width:76px; height:76px; border:2px dashed #aaa; border-radius:8px; display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; color:#666; background:#fafafa; font-weight:600; font-size:10px; text-align:center;"><span style="font-size:16px; line-height:1;">+ 📷</span><span>${isEl ? 'Προεπισκόπηση' : 'Preview'}</span></div>`;
   }
   if (arr.length > maxAllowed) {
     html += `<div style="width:100%; font-size:11.5px; color:#b45309; background:#fffbeb; border:1px solid #f59e0b; padding:6px 8px; border-radius:6px; margin-top:4px;">⚠️ ${isEl ? `Θα αποθηκευτούν οι πρώτες ${maxAllowed} φωτογραφίες (οι υπόλοιπες θα αφαιρεθούν). Επιπλέον θέσεις: VIP Υπηρεσίες.` : `Only the first ${maxAllowed} photos will be saved (extra ones will be removed). Extra slots: Boost Shop.`}</div>`;
