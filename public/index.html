@@ -843,7 +843,19 @@ function logout() {
 async function postAd() {
   const btn = document.querySelector('#postModal button.primary');
   if (btn.disabled) return;
-    btn.disabled = true; btn.textContent = tr('uploadingBtn');
+  const selCat = document.getElementById('adCat').value;
+  try {
+    const [st, myAll] = await Promise.all([api('/api/wheel/state'), api('/api/my-ads')]);
+    const thirtyDays = 30 * 86400000;
+    const usedInCat = (myAll || []).filter(a => a.category === selCat && (Date.now() - (a.originalCreated || a.created || 0)) < thirtyDays).length;
+    const allowedInCat = 2 + ((st.extraSlotsByCat && st.extraSlotsByCat[selCat]) || 0) + (st.extraSlots || 0);
+    if (usedInCat >= allowedInCat) {
+      return alert(lang === 'el'
+        ? '⚠️ Έχετε συμπληρώσει τις 2 δωρεάν θέσεις σε αυτή την κατηγορία (για 30 ημέρες).\n\nΑγοράστε επιπλέον θέση (+1 Θέση = 4 DC) από το «VIP Υπηρεσίες» στο γραφείο σας ή επιλέξτε άλλη κατηγορία!'
+        : '⚠️ You reached the 2 free slots limit in this category (for 30 days).\n\nBuy an extra slot (+1 Slot = 4 DC) in "Boost Shop" inside your office or choose another category!');
+    }
+  } catch (e) {}
+  btn.disabled = true; btn.textContent = tr('uploadingBtn');
   const fileInput = document.getElementById('adPhoto');
   let photoUrls = [];
   if (fileInput && fileInput.files && fileInput.files.length > 0) {
@@ -1001,9 +1013,18 @@ async function openBoostShop() {
         <strong style="color:#ffd24d; font-size:15px;">${isEl ? 'VIP Υπηρεσίες' : 'Boost Shop'} ${dcLogo(16)}</strong>
         <span onclick="document.getElementById('modChatZone').innerHTML=''" style="cursor:pointer; font-size:21px; color:#ffd24d; line-height:1; padding:0 4px;">&times;</span>
       </div>
-      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; background:rgba(0,0,0,0.3); border:1px solid rgba(212,166,58,0.35); border-radius:8px; padding:6px 10px; margin-bottom:8px;">
-        <span style="font-size:12px; color:#e6cfa3; font-weight:600;">${isEl ? 'Αγγελία:' : 'Listing:'}</span>
-        <select id="shopTargetAd" style="flex:1; min-width:160px; padding:4px 8px; border-radius:6px; border:1px solid #d4a63a; background:#091f14; color:#fff; font-size:12.5px;">${adOptions}</select>
+            <div style="display:flex; flex-direction:column; gap:6px; background:rgba(0,0,0,0.3); border:1px solid rgba(212,166,58,0.35); border-radius:8px; padding:8px 10px; margin-bottom:8px;">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="font-size:12px; color:#e6cfa3; font-weight:600; min-width:74px;">${isEl ? 'Αγγελία:' : 'Listing:'}</span>
+          <select id="shopTargetAd" style="flex:1; min-width:140px; padding:4px 8px; border-radius:6px; border:1px solid #d4a63a; background:#091f14; color:#fff; font-size:12.5px;">${adOptions}</select>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="font-size:12px; color:#e6cfa3; font-weight:600; min-width:74px;">${isEl ? 'Κατηγορία:' : 'Category:'}</span>
+          <select id="shopTargetCat" style="flex:1; min-width:140px; padding:4px 8px; border-radius:6px; border:1px solid #d4a63a; background:#091f14; color:#fff; font-size:12.5px;">
+            <option value="">${isEl ? '— Επιλογή κατηγορίας (για θέσεις) —' : '— Select category (for slots) —'}</option>
+            ${dezoCategories.map(c => `<option value="${c.id}">${isEl ? c.el : c.en}</option>`).join('')}
+          </select>
+        </div>
       </div>
       <div style="max-height:210px; overflow-y:auto; padding-right:4px;">
         ${listHtml}
@@ -1013,16 +1034,22 @@ async function openBoostShop() {
 
 async function previewShopBuy(code) {
   const isEl = lang === 'el';
-  const needsAd = !code.startsWith('slot_');
-  const sel = document.getElementById('shopTargetAd');
-  const adId = sel ? sel.value : '';
-  if (needsAd && !adId) {
-    return alert(isEl ? 'Επιλέξτε πρώτα μια ενεργή αγγελία από τη λίστα!' : 'Please select an active listing from the list first!');
+  const isSlot = code.startsWith('slot_');
+  const selAd = document.getElementById('shopTargetAd');
+  const selCat = document.getElementById('shopTargetCat');
+  const adId = selAd ? selAd.value : '';
+  const category = selCat ? selCat.value : '';
+
+  if (isSlot && !category) {
+    return alert(isEl ? 'Επιλέξτε πρώτα κατηγορία από τη λίστα «Κατηγορία»!' : 'Please select a category from the "Category" list first!');
+  }
+  if (!isSlot && !adId) {
+    return alert(isEl ? 'Επιλέξτε πρώτα μια ενεργή αγγελία από τη λίστα «Αγγελία»!' : 'Please select an active listing from the "Listing" list first!');
   }
   try {
     const res = await api('/api/shop/buy', {
       method: 'POST',
-      body: JSON.stringify({ itemCode: code, adId })
+      body: JSON.stringify({ itemCode: code, adId, category })
     });
     if (res.error === 'NOT_ENOUGH_DC') {
       return alert(isEl ? 'Δεν έχετε αρκετά DezoCoin (DC)!' : 'Not enough DezoCoin (DC)!');
@@ -1033,6 +1060,9 @@ async function previewShopBuy(code) {
     if (res.error) {
       return alert(res.error);
     }
+    currentUser.balance = res.balance;
+    currentUser.dcHistory = res.dcHistory || [];
+    localStorage.setItem('dezo_user', JSON.stringify(currentUser));
     alert(isEl ? '✅ Η αγορά ολοκληρώθηκε και εφαρμόστηκε!' : '✅ Purchase completed and applied!');
     await showCabinet();
     openBoostShop();
@@ -1058,6 +1088,13 @@ function renderWalletSvg(isOpen, accentColor) {
 async function showCabinet() {
   if (!currentUser) return showLogin();
   await checkUnread();
+  try {
+    const st = await api('/api/wheel/state');
+    currentUser.balance = st.balance;
+    currentUser.euroBalance = st.euroBalance;
+    currentUser.dcHistory = st.dcHistory || [];
+    localStorage.setItem('dezo_user', JSON.stringify(currentUser));
+  } catch (e) {}
   document.getElementById('cabinetFooter').style.display = 'flex';
   const allMyAds = await api('/api/my-ads');
   const myAds = allMyAds.filter(a => !a.status || a.status === 'active');
