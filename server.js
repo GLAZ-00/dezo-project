@@ -558,8 +558,13 @@ app.post('/api/shop/buy', auth, (req, res) => {
   if (!user) return res.status(404).json({ error: 'User not found' });
   syncUserRewards(user);
   const { itemCode, adId } = req.body;
+    const { itemCode, adId, category } = req.body;
   const item = SHOP_CATALOG[itemCode];
   if (!item) return res.status(400).json({ error: 'Invalid item' });
+
+  if (item.type === 'slot' && !category) {
+    return res.status(400).json({ error: 'SELECT_CATEGORY' });
+  }
 
   let targetAd = null;
   if (item.type === 'vip' || item.type === 'boost' || item.type === 'photo') {
@@ -574,13 +579,15 @@ app.post('/api/shop/buy', auth, (req, res) => {
     }
   }
 
-  if (!spendDc(user, item.cost, `Αγορά: ${item.el} / Shop: ${item.en} (-${item.cost} DC)`)) {
+  const catSuffix = (item.type === 'slot' && category) ? ` [${category}]` : '';
+  if (!spendDc(user, item.cost, `Αγορά: ${item.el}${catSuffix} (-${item.cost} DC)`)) {
     return res.status(400).json({ error: 'NOT_ENOUGH_DC' });
   }
 
   const now = Date.now();
-    if (item.type === 'slot') {
-    user.extraSlots = (user.extraSlots || 0) + item.count;
+  if (item.type === 'slot') {
+    if (!user.extraSlotsByCat) user.extraSlotsByCat = {};
+    user.extraSlotsByCat[category] = (user.extraSlotsByCat[category] || 0) + item.count;
   } else if (item.type === 'photo') {
     const curMax = targetAd.maxPhotos || Math.max(3, (targetAd.photos || []).length);
     if (curMax >= 6) return res.status(400).json({ error: 'MAX_PHOTOS_6' });
