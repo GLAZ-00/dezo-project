@@ -508,9 +508,6 @@ app.post('/api/treasure/use', auth, (req, res) => {
   const user = users.find(u => u.id === req.user.id);
   if (!user) return res.status(404).json({ error: 'User not found' });
   syncUserRewards(user);
-  const { itemId, adId } = req.body;
-  const idx = user.treasure.findIndex(t => t.id === itemId);
-  if (idx === -1) return res.status(404).json({ error: 'Reward not found or expired' });
     const { itemId, adId, category } = req.body;
   const idx = user.treasure.findIndex(t => t.id === itemId);
   if (idx === -1) return res.status(404).json({ error: 'Reward not found or expired' });
