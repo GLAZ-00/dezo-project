@@ -511,12 +511,17 @@ app.post('/api/treasure/use', auth, (req, res) => {
   const { itemId, adId } = req.body;
   const idx = user.treasure.findIndex(t => t.id === itemId);
   if (idx === -1) return res.status(404).json({ error: 'Reward not found or expired' });
+    const { itemId, adId, category } = req.body;
+  const idx = user.treasure.findIndex(t => t.id === itemId);
+  if (idx === -1) return res.status(404).json({ error: 'Reward not found or expired' });
   const item = user.treasure[idx];
 
   if (item.code === 'slot_1') {
-    user.extraSlots = (user.extraSlots || 0) + 1;
+    if (!category) return res.status(400).json({ error: 'SELECT_CATEGORY' });
+    if (!user.extraSlotsByCat) user.extraSlotsByCat = {};
+    user.extraSlotsByCat[category] = (user.extraSlotsByCat[category] || 0) + 1;
     user.treasure.splice(idx, 1);
-    return res.json({ ok: true, extraSlots: user.extraSlots, treasure: user.treasure });
+    return res.json({ ok: true, extraSlotsByCat: user.extraSlotsByCat, treasure: user.treasure });
   }
 
   const ad = ads.find(a => a.id === adId && a.userId === req.user.id);
