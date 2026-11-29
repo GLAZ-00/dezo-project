@@ -142,9 +142,9 @@ app.post('/api/ads', auth, (req, res) => {
   // 1. Добавили subcategory в список — достаём её из посылки фронтенда
   const { title, description, price, category, subcategory, photos, city, phoneVisible } = req.body;
     const authorCheck = users.find(u => u.id === req.user.id);
-  const isAdmin = authorCheck?.email === 'admin@dezo.gr' || authorCheck?.name?.trim().toUpperCase() === 'ALEX';
+    const isAdmin = authorCheck?.email === 'admin@dezo.gr' || authorCheck?.name?.trim().toUpperCase() === 'ALEX';
   let usedPaidSlot = false;
-  if (!isAdmin && authorCheck) {
+  if (authorCheck) {
     const byCat = countUsedSlotsByCat(req.user.id, authorCheck);
     const inThisCat = byCat[category] || 0;
     if (inThisCat >= 2) {
@@ -572,9 +572,9 @@ app.post('/api/shop/buy', auth, (req, res) => {
   }
 
   const now = Date.now();
-  if (item.type === 'slot') {
+    if (item.type === 'slot') {
     user.extraSlots = (user.extraSlots || 0) + item.count;
-    } else if (item.code === 'photo_1') {
+  } else if (item.type === 'photo') {
     const curMax = targetAd.maxPhotos || Math.max(3, (targetAd.photos || []).length);
     if (curMax >= 6) return res.status(400).json({ error: 'MAX_PHOTOS_6' });
     targetAd.maxPhotos = curMax + 1;
