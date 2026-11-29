@@ -142,16 +142,23 @@ app.post('/api/ads', auth, (req, res) => {
   // 1. Добавили subcategory в список — достаём её из посылки фронтенда
   const { title, description, price, category, subcategory, photos, city, phoneVisible } = req.body;
     const authorCheck = users.find(u => u.id === req.user.id);
-    const isAdmin = authorCheck?.email === 'admin@dezo.gr' || authorCheck?.name?.trim().toUpperCase() === 'ALEX';
+      const isAdmin = authorCheck?.email === 'admin@dezo.gr' || authorCheck?.name?.trim().toUpperCase() === 'ALEX';
   let usedPaidSlot = false;
   if (authorCheck) {
     const byCat = countUsedSlotsByCat(req.user.id, authorCheck);
     const inThisCat = byCat[category] || 0;
-    if (inThisCat >= 2) {
-      const usedExtra = Object.values(byCat).reduce((sum, cnt) => sum + Math.max(0, cnt - 2), 0);
-      if (usedExtra >= (authorCheck.extraSlots || 0)) {
+    const catBonus = (authorCheck.extraSlotsByCat && authorCheck.extraSlotsByCat[category]) || 0;
+    const globalBonus = authorCheck.extraSlots || 0;
+    if (inThisCat >= 2 + catBonus) {
+      const usedGlobalExtra = Object.entries(byCat).reduce((sum, [c, cnt]) => {
+        const cb = (authorCheck.extraSlotsByCat && authorCheck.extraSlotsByCat[c]) || 0;
+        return sum + Math.max(0, cnt - (2 + cb));
+      }, 0);
+      if (usedGlobalExtra >= globalBonus) {
         return res.status(400).json({ error: 'NO_SLOTS' });
       }
+      usedPaidSlot = true;
+    } else if (inThisCat >= 2) {
       usedPaidSlot = true;
     }
   }
@@ -351,9 +358,9 @@ function syncUserRewards(user) {
     }
     return b.amount > 0;
   });
-  if (expiredDc > 0) {
+    if (expiredDc > 0) {
     user.balance = Math.max(0, user.balance - expiredDc);
-    user.dcHistory.unshift({ id: uuidv4(), type: 'expire', amount: -expiredDc, note: 'Λήξη 7 ημερών / 7-day bonus expired', date: now });
+    user.dcHistory.unshift({ id: uuidv4(), type: 'expire', amount: -expiredDc, text: 'Λήξη 7 ημερών / 7-day bonus expired', balanceAfter: user.balance, date: new Date(now).toLocaleString('el-GR') });
   }
   user.treasure = user.treasure.filter(t => t.expiresAt > now);
 }
@@ -363,7 +370,7 @@ function grantBonusDc(user, amount, note) {
   const now = Date.now();
   user.balance += amount;
   user.bonusBatches.push({ id: uuidv4(), amount, expiresAt: now + SEVEN_DAYS_MS });
-  user.dcHistory.unshift({ id: uuidv4(), type: 'bonus', amount, note, expiresAt: now + SEVEN_DAYS_MS, date: now });
+  user.dcHistory.unshift({ id: uuidv4(), type: 'bonus', amount, text: note, balanceAfter: user.balance, expiresAt: now + SEVEN_DAYS_MS, date: new Date(now).toLocaleString('el-GR') });
 }
 
 function spendDc(user, cost, note) {
@@ -379,10 +386,9 @@ function spendDc(user, cost, note) {
   }
   user.bonusBatches = user.bonusBatches.filter(b => b.amount > 0);
   user.balance -= cost;
-  user.dcHistory.unshift({ id: uuidv4(), type: 'spend', amount: -cost, note, date: Date.now() });
+  user.dcHistory.unshift({ id: uuidv4(), type: 'spend', amount: -cost, text: note, balanceAfter: user.balance, date: new Date().toLocaleString('el-GR') });
   return true;
 }
-
 const WHEEL_SECTORS_12 = [
   { index: 0, code: 'vip_21', label_el: 'VIP 3 εβδομάδες', label_en: 'VIP 3 Weeks', weight: 3 },
   { index: 1, code: 'retry', label_el: 'Δοκιμάστε ξανά', label_en: 'Try again', weight: 14 },
@@ -413,9 +419,10 @@ app.get('/api/wheel/state', auth, (req, res) => {
     freeSpinAvailable: user.lastFreeSpinDate !== today,
     dailyCoinAvailable: user.lastStreakDate !== today,
     streakCount: user.streakCount,
-    treasure: user.treasure,
+        treasure: user.treasure,
     dcHistory: user.dcHistory,
-    extraSlots: user.extraSlots
+    extraSlots: user.extraSlots,
+    extraSlotsByCat: user.extraSlotsByCat || {}
   });
 });
 
