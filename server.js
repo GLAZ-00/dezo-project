@@ -642,9 +642,9 @@ app.put('/api/ads/:id', auth, (req, res) => {
 
     // 1. Проверка описания (макс. 150 знаков; не более 20% изменений от исходного, но минимум 30 знаков)
   if (typeof description === 'string') {
-    const cleanDesc = description.slice(0, 150);
+        const cleanDesc = description.slice(0, 150);
     if (ad.originalDescription === undefined) ad.originalDescription = (ad.description || '').slice(0, 150);
-    const maxAllowedDiff = Math.max(Math.ceil(ad.originalDescription.length * 0.40), 45);
+    const maxAllowedDiff = Math.max(1, Math.round(ad.originalDescription.length * 0.40));
     const diffChars = calcChangedChars(ad.originalDescription, cleanDesc);
     if (!isAdmin) {
       if ((ad.descEdits || 0) >= 5) {
