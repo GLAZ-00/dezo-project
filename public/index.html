@@ -1813,8 +1813,8 @@ function openRulesModal() {
         <div style="background:#fffdf5; border-left:3px solid #d4a63a; padding:8px 10px; border-radius:6px;">
           <strong>2. ${isEl ? 'Φωτογραφίες & Κανόνες Επεξεργασίας (έως 150 χαρακτήρες)' : 'Photos & Editing Rules (max 150 chars)'}</strong><br>
           ${isEl
-            ? 'Μπορείτε να ανεβάσετε έως <b>6 φωτογραφίες</b> για επιλογή σειράς, αλλά αποθηκεύονται <b>3 δωρεάν φωτογραφίες</b> (οι υπόλοιπες αφαιρούνται και μπορούν να προστεθούν αργότερα από το <b>VIP Υπηρεσίες</b> με <b>1 DC</b> ανά φωτογραφία έως 6, ή <b>δωρεάν με VIP</b>). Η <b>1η φωτογραφία</b> μπορεί να αλλάξει τις πρώτες <b>12 ώρες</b> (έως 3 φορές) και μετά κλειδώνει. Η περιγραφή έχει όριο <b>150 χαρακτήρες</b> και επιτρέπει τροποποίηση έως <b>40% (ελάχ. 45 χαρακτήρες)</b>. Απαγορεύονται κολάζ διαφορετικών προϊόντων.'
-            : 'You can upload up to <b>6 photos</b> to arrange order, while <b>3 free photos</b> are saved (extra ones are removed and can be added later via <b>Boost Shop</b> for <b>1 DC</b> each up to 6, or <b>free with VIP</b>). The <b>1st photo</b> can be changed within <b>12 hours</b> (up to 3 times) and then locks permanently. Descriptions are limited to <b>150 characters</b> and allow edits up to <b>40% (min 45 chars)</b>. Collages of different items are prohibited.'}
+             ? 'Μπορείτε να ανεβάσετε έως <b>6 φωτογραφίες</b> για επιλογή σειράς, αλλά αποθηκεύονται <b>3 δωρεάν φωτογραφίες</b> (οι υπόλοιπες αφαιρούνται και μπορούν να προστεθούν αργότερα από το <b>VIP Υπηρεσίες</b> με <b>1 DC</b> ανά φωτογραφία έως 6, ή <b>δωρεάν με VIP</b>). Η <b>1η φωτογραφία</b> μπορεί να αλλάξει τις πρώτες <b>12 ώρες</b> (έως 3 φορές) και μετά κλειδώνει. Η περιγραφή έχει όριο <b>150 χαρακτήρες</b> και επιτρέπει τροποποίηση έως <b>40%</b> του αρχικού κειμένου. Απαγορεύονται κολάζ διαφορετικών προϊόντων.'
+            : 'You can upload up to <b>6 photos</b> to arrange order, while <b>3 free photos</b> are saved (extra ones are removed and can be added later via <b>Boost Shop</b> for <b>1 DC</b> each up to 6, or <b>free with VIP</b>). The <b>1st photo</b> can be changed within <b>12 hours</b> (up to 3 times) and then locks permanently. Descriptions are limited to <b>150 characters</b> and allow edits up to <b>40%</b> of the original text. Collages of different items are prohibited.'}    
         </div>
         <div style="background:#f4f8fd; border-left:3px solid #1976d2; padding:8px 10px; border-radius:6px;">
           <strong>3. ${isEl ? 'DezoCoin (DC), VIP & Πρόσκληση Φίλων' : 'DezoCoin (DC), VIP & Friend Invites'}</strong><br>
@@ -1907,8 +1907,8 @@ function updateEditDescCounter() {
     }
     prev = curr;
   }
-  const diff = prev[n];
-  const maxD = Math.max(Math.ceil(a.length * 0.40), 45);
+    const diff = prev[n];
+  const maxD = Math.max(1, Math.round(a.length * 0.40));
   const ok = diff <= maxD;
   diffEl.style.color = ok ? '#2e7d32' : '#d32f2f';
   diffEl.textContent = isEl
