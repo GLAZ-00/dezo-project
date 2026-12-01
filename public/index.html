@@ -1517,21 +1517,23 @@ document.addEventListener('touchstart', checkUnread, { passive: true });
       <circle cx="785" cy="17" r="3.2" fill="url(#baroqueLight)" stroke="#3d2402" stroke-width="0.9"/>
       <circle cx="785" cy="153" r="3.2" fill="url(#baroqueLight)" stroke="#3d2402" stroke-width="0.9"/>
       <circle cx="791" cy="85" r="3" fill="#fff6c7" stroke="#6e4406" stroke-width="0.9"/>
-    </svg>
-        <span onclick="this.parentElement.style.visibility='hidden'" title="Close" style="position:absolute; top:13px; right:16px; width:24px; height:24px; border-radius:50%; background:rgba(0,0,0,0.55); color:#f5d06e; font-size:16px; line-height:22px; text-align:center; cursor:pointer; border:1px solid rgba(245,208,110,0.55); z-index:3;">&times;</span>
+          </svg>
+        <span id="wheelTopAdClose" onclick="this.parentElement.style.visibility='hidden'" title="Close" style="display:none; position:absolute; top:13px; right:16px; width:24px; height:24px; border-radius:50%; background:rgba(0,0,0,0.55); color:#f5d06e; font-size:16px; line-height:22px; text-align:center; cursor:pointer; border:1px solid rgba(245,208,110,0.55); z-index:3;">&times;</span>
   </div>
 
   <!-- Игровая карточка: размыта ТОЛЬКО самая кромка по краям, кнопки и заголовок 100% чёткие -->
-  <div style="position:relative; z-index:2; flex:1; width:100%; display:flex; align-items:center; justify-content:center; min-height:0;">
-   <div id="luckyWheelBox" style="position:relative; width:min(92vw, 48.2vh, 420px); max-height:100%; aspect-ratio:420/645; border-radius:26px; overflow:hidden; box-shadow:0 24px 65px rgba(0,0,0,0.92), 0 0 0 2px #d4a63a;"><div style="padding-top:153.57%;"></div>
+  <div style="position:relative; z-index:2; flex:1; width:100%; display:flex; align-items:center; justify-content:center;">
+    <div id="luckywheelBox" style="position:relative; width:min(92vw, 48.2vh, 420px); max-height:100%; aspect-ratio:1000 / 1537; overflow:hidden;"></div>
   </div>
 </div>
 <script>
 let wheelAngle = 0;
 let wheelSpinning = false;
-  
+
 async function openLuckyWheel() {
   if (!currentUser) return showLogin();
+  const wClose = document.getElementById('wheelTopAdClose');
+  if (wClose) wClose.style.display = (currentUser.email === 'admin@dezo.gr' || currentUser.name?.trim().toUpperCase() === 'ALEX') ? 'block' : 'none';
   const isEl = lang === 'el';
   const imgSrc = isEl ? '/grok_1795467322366.jpg' : '/grok_1795468524793.jpg';
   wheelAngle = 0;
