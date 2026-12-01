@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="el">
 <head>
@@ -558,15 +559,11 @@ async function loadAds(category, keepSearch) {
   currentAds = list;
   renderAds(currentAds);
 }
+
 function renderAds(list) {
   const main = document.getElementById('mainContent');
-  const isAdminHome = currentUser && (currentUser.email === 'admin@dezo.gr' || currentUser.name?.trim().toUpperCase() === 'ALEX');
-  const bannerHtml = `<div style="position:sticky; top:var(--header-h, 118px); z-index:45; background:#f5f6f8; padding-top:8px; margin-bottom:14px;">
-    <div style="position:relative; background:#fff; border:1px solid #e0e0e0; border-radius:12px; height:128px; display:flex; align-items:center; justify-content:center; color:#999; font-size:13px; box-shadow:0 3px 10px rgba(0,0,0,0.06);">
-      ${isAdminHome ? `<span onclick="this.parentElement.parentElement.style.display='none'" title="Close" style="position:absolute; top:8px; right:12px; cursor:pointer; font-size:18px; line-height:1; color:#888;">&times;</span>` : ''}
-    </div>
-  </div>`; 
- if (!list.length) { main.innerHTML = bannerHtml + `<p style="text-align:center;padding:40px;color:#888;">${lang === 'el' ? 'Δεν βρέθηκαν αγγελίες' : 'No listings found'}</p>`; return; }
+    const bannerHtml = `<div style="background:#fff; border:1px solid #eee; border-radius:12px; height:165px; padding:16px; margin-bottom:12px; position:sticky; top:135px; z-index:90; box-shadow:0 4px 10px rgba(0,0,0,.06);"><span onclick="this.parentElement.style.display='none'" style="position:absolute; top:10px; right:14px; cursor:pointer; font-size:20px; color:#888; line-height:1;">&times;</span></div>`;
+   if (!list.length) { main.innerHTML = bannerHtml + `<p style="text-align:center;padding:40px;color:#888;">${lang === 'el' ? 'Δεν βρέθηκαν αγγελίες' : 'No listings found'}</p>`; return; }
   main.innerHTML = bannerHtml + `<div class="ads-grid">${list.map(ad => `
     <div class="ad-card" onclick="showAd('${ad.id}')">
                   ${ad.vip ? `<div class="badge" style="top:8px; left:8px;">${tr('vip')}</div>` : ''}
@@ -1113,9 +1110,9 @@ async function showCabinet() {
     <div style="background:#fff; border:1px solid #eee; border-radius:12px; height:165px; padding:16px; margin-bottom:12px; position:relative;">
       ${isAdmin ? `<span onclick="this.parentElement.style.display='none'" style="position:absolute; top:10px; right:14px; cursor:pointer; font-size:20px; color:#888; line-height:1;">&times;</span>` : ''}
     </div>
-            <div style="display:flex; justify-content:flex-end; margin-bottom:8px;">
-          <button onclick="showHome()" style="background:#f6fbf7; border:1.5px solid #d4a63a; border-radius:8px; padding:6px 12px; font-size:12.5px; font-weight:700; color:var(--primary); cursor:pointer; box-shadow:0 1px 3px rgba(0,0,0,0.06);">← ${lang === 'el' ? 'Έξοδος από το γραφείο' : 'Exit office'}</button>
-        </div>
+    <div style="display:flex; justify-content:flex-end; margin-bottom:8px;">
+      <span onclick="showHome()" title="${lang === 'el' ? 'Κλείσιμο' : 'Close'}" style="cursor:pointer; font-size:26px; line-height:1; color:#555; padding:0 6px;">&times;</span>
+    </div>
     <div id="cabinetTopWidgets" style="position:relative; min-height:155px; margin-bottom:16px; display:flex; align-items:center; justify-content:center;">
                    <div id="luckyChanceSlot" style="display:flex; align-items:flex-end; justify-content:center; gap:14px; transform:translateX(-34px); z-index:2;">
         <div onclick="toggleTreasureChest()" title="${lang === 'el' ? 'Ο Θησαυρός μου' : 'My Treasure'}" style="cursor:pointer; display:inline-flex; flex-direction:column; align-items:center; transition:transform .2s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
@@ -1519,23 +1516,21 @@ document.addEventListener('touchstart', checkUnread, { passive: true });
       <circle cx="785" cy="17" r="3.2" fill="url(#baroqueLight)" stroke="#3d2402" stroke-width="0.9"/>
       <circle cx="785" cy="153" r="3.2" fill="url(#baroqueLight)" stroke="#3d2402" stroke-width="0.9"/>
       <circle cx="791" cy="85" r="3" fill="#fff6c7" stroke="#6e4406" stroke-width="0.9"/>
-          </svg>
-        <span id="wheelTopAdClose" onclick="this.parentElement.style.visibility='hidden'" title="Close" style="display:none; position:absolute; top:13px; right:16px; width:24px; height:24px; border-radius:50%; background:rgba(0,0,0,0.55); color:#f5d06e; font-size:16px; line-height:22px; text-align:center; cursor:pointer; border:1px solid rgba(245,208,110,0.55); z-index:3;">&times;</span>
+    </svg>
+        <span onclick="this.parentElement.style.visibility='hidden'" title="Close" style="position:absolute; top:13px; right:16px; width:24px; height:24px; border-radius:50%; background:rgba(0,0,0,0.55); color:#f5d06e; font-size:16px; line-height:22px; text-align:center; cursor:pointer; border:1px solid rgba(245,208,110,0.55); z-index:3;">&times;</span>
   </div>
 
   <!-- Игровая карточка: размыта ТОЛЬКО самая кромка по краям, кнопки и заголовок 100% чёткие -->
-  <div style="position:relative; z-index:2; flex:1; width:100%; display:flex; align-items:center; justify-content:center;">
-    <div id="luckywheelBox" style="position:relative; width:min(92vw, 48.2vh, 420px); max-height:100%; aspect-ratio:1000 / 1537; overflow:hidden;"></div>
+  <div style="position:relative; z-index:2; flex:1; width:100%; display:flex; align-items:center; justify-content:center; min-height:0;">
+   <div id="luckyWheelBox" style="position:relative; width:min(92vw, 48.2vh, 420px); max-height:100%; aspect-ratio:420/645; border-radius:26px; overflow:hidden; box-shadow:0 24px 65px rgba(0,0,0,0.92), 0 0 0 2px #d4a63a;"><div style="padding-top:153.57%;"></div>
   </div>
 </div>
 <script>
 let wheelAngle = 0;
 let wheelSpinning = false;
-
+  
 async function openLuckyWheel() {
   if (!currentUser) return showLogin();
-  const wClose = document.getElementById('wheelTopAdClose');
-  if (wClose) wClose.style.display = (currentUser.email === 'admin@dezo.gr' || currentUser.name?.trim().toUpperCase() === 'ALEX') ? 'block' : 'none';
   const isEl = lang === 'el';
   const imgSrc = isEl ? '/grok_1795467322366.jpg' : '/grok_1795468524793.jpg';
   wheelAngle = 0;
