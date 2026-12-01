@@ -563,7 +563,7 @@ async function loadAds(category, keepSearch) {
 function renderAds(list) {
   const main = document.getElementById('mainContent');
   const isAdminHome = currentUser && (currentUser.email === 'admin@dezo.gr' || currentUser.name?.trim().toUpperCase() === 'ALEX');
-  const bannerHtml = '<div style="background:#fff; border:1px solid #eee; border-radius:12px; height:128px; display:flex; align-items:center; justify-content:center; color:#999; font-size:13px; margin-bottom:14px;">' + (isAdminHome ? '<span onclick="this.parentElement.style.display=\'none\'" title="Close" style="position:absolute; top:8px; right:12px; cursor:pointer; font-size:18px; line-height:1; color:#888;">&times;</span>' : '') + '</div>';
+  const bannerHtml = '<div style="position:sticky; top:0; z-index:45; background:#fff; border:1px solid #eee; border-radius:12px; height:128px; display:flex; align-items:center; justify-content:center; color:#999; font-size:13px; margin-bottom:14px;">' + (isAdminHome ? '<span onclick="this.parentElement.style.display=\'none\'" title="Close" style="position:absolute; top:8px; right:12px; cursor:pointer; font-size:18px; line-height:1; color:#888;">&times;</span>' : '') + '</div>';
    if (!list.length) { main.innerHTML = bannerHtml + `<p style="text-align:center;padding:40px;color:#888;">${lang === 'el' ? 'Δεν βρέθηκαν αγγελίες' : 'No listings found'}</p>`; return; }
   main.innerHTML = bannerHtml + `<div class="ads-grid">${list.map(ad => `
     <div class="ad-card" onclick="showAd('${ad.id}')">
