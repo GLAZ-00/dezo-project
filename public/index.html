@@ -1535,7 +1535,7 @@ async function openLuckyWheel() {
   const wClose = document.getElementById('wheelTopAdClose');
     if (wClose) wClose.style.display = (currentUser.email === 'admin@dezo.gr' || currentUser.name?.trim().toUpperCase() === 'ALEX') ? 'block' : 'none';
   const wBanner = document.getElementById('wheelTopAdBanner');
-    if (wBanner && window.innerWidth > 600) { wBanner.style.maxHeight = 'none'; wBanner.style.height = '176px'; wBanner.style.minHeight = '176px'; wBanner.style.flexShrink = '0'; }
+    if (wBanner && window.innerWidth > 600) { wBanner.style.maxHeight = 'none'; wBanner.style.height = '200px'; wBanner.style.minHeight = '200px'; wBanner.style.flexShrink = '0'; }
   const isEl = lang === 'el';
   const imgSrc = isEl ? '/grok_1795467322366.jpg' : '/grok_1795468524793.jpg';
   wheelAngle = 0;
