@@ -1533,7 +1533,9 @@ let wheelSpinning = false;
 async function openLuckyWheel() {
   if (!currentUser) return showLogin();
   const wClose = document.getElementById('wheelTopAdClose');
-  if (wClose) wClose.style.display = (currentUser.email === 'admin@dezo.gr' || currentUser.name?.trim().toUpperCase() === 'ALEX') ? 'block' : 'none';
+    if (wClose) wClose.style.display = (currentUser.email === 'admin@dezo.gr' || currentUser.name?.trim().toUpperCase() === 'ALEX') ? 'block' : 'none';
+  const wBanner = document.getElementById('wheelTopAdBanner');
+  if (wBanner && window.innerWidth > 600) wBanner.style.height = '176px';
   const isEl = lang === 'el';
   const imgSrc = isEl ? '/grok_1795467322366.jpg' : '/grok_1795468524793.jpg';
   wheelAngle = 0;
