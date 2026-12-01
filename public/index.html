@@ -1110,9 +1110,9 @@ async function showCabinet() {
     <div style="background:#fff; border:1px solid #eee; border-radius:12px; height:165px; padding:16px; margin-bottom:12px; position:relative;">
       ${isAdmin ? `<span onclick="this.parentElement.style.display='none'" style="position:absolute; top:10px; right:14px; cursor:pointer; font-size:20px; color:#888; line-height:1;">&times;</span>` : ''}
     </div>
-    <div style="display:flex; justify-content:flex-end; margin-bottom:8px;">
-      <span onclick="showHome()" title="${lang === 'el' ? 'Κλείσιμο' : 'Close'}" style="cursor:pointer; font-size:26px; line-height:1; color:#555; padding:0 6px;">&times;</span>
-    </div>
+            <div style="display:flex; justify-content:flex-end; margin-bottom:8px;">
+          <button onclick="showHome()" style="width:184px; background:linear-gradient(180deg, #fffdf5 0%, #f7edd0 100%); border:1.5px solid #d4a63a; border-radius:8px; padding:6px 8px; font-size:12.5px; font-weight:700; color:var(--primary); cursor:pointer; text-align:center; box-shadow:0 1px 3px rgba(0,0,0,0.08);">← ${lang === 'el' ? 'Έξοδος γραφείου' : 'Exit office'}</button>
+        </div>
     <div id="cabinetTopWidgets" style="position:relative; min-height:155px; margin-bottom:16px; display:flex; align-items:center; justify-content:center;">
                    <div id="luckyChanceSlot" style="display:flex; align-items:flex-end; justify-content:center; gap:14px; transform:translateX(-34px); z-index:2;">
         <div onclick="toggleTreasureChest()" title="${lang === 'el' ? 'Ο Θησαυρός μου' : 'My Treasure'}" style="cursor:pointer; display:inline-flex; flex-direction:column; align-items:center; transition:transform .2s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
