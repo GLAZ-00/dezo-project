@@ -1109,7 +1109,7 @@ async function showCabinet() {
 
   document.getElementById('mainContent').innerHTML = `
     <div style="position:relative; background:#fff; border:1px solid #d4a63a; box-shadow:0 1px 4px rgba(212,166,58,0.12); border-radius:12px; height:${window.innerWidth <= 600 ? '128px' : '176px'}; margin-top:${window.innerWidth <= 600 ? '0px' : '-11px'}; padding:12px 16px; margin-bottom:14px;">
-      ${isAdmin ? `<span onclick="this.parentElement.style.display='none'" style="position:absolute; top:10px; right:14px; cursor:pointer; font-size:20px; color:#888; line-height:1;">&times;</span>` : ''}
+      ${isAdmin ? `<span onclick="this.parentElement.style.display='none'" style="position:absolute; top:10px; right:14px; cursor:pointer; font-size:20px;color:#d4a63a; line-height:1;">&times;</span>` : ''}
     </div>
        <div style="display:flex; justify-content:flex-end; margin-bottom:8px;">
         <button onclick="showHome()" style="width:${window.innerWidth <= 600 ? '124px' : '136px'}; box-sizing:border-box; background:linear-gradient(180deg, #fffdf5 0%, #f7edd0 100%); border:1px solid #d4a63a; border-radius:8px; padding:6px 4px; font-size:${window.innerWidth <= 600 ? '11px' : '12px'}; font-weight:700; color:var(--primary); cursor:pointer; text-align:center; white-space:nowrap; box-shadow:0 1px 3px rgba(0,0,0,0.06);">← ${lang === 'el' ? 'Έξοδος γραφείου' : 'Exit office'}</button>
