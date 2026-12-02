@@ -322,6 +322,7 @@ app.delete('/api/admin-messages/:id', auth, (req, res) => {
 });
 
 app.get('/api/unread', auth, (req, res) => {
+  trackUserVisit(users.find(u => u.id === req.user.id));
   const unreadMsgs = messages.filter(m => m.to === req.user.id && !m.read).sort((a, b) => (a.created || 0) - (b.created || 0));
   const myAdSet = new Set(ads.filter(a => a.userId === req.user.id).map(a => a.id));
   const adIds = [...new Set(unreadMsgs.filter(m => myAdSet.has(m.adId)).map(m => m.adId))];
@@ -474,7 +475,7 @@ app.post('/api/wheel/spin', auth, (req, res) => {
       return res.status(400).json({ error: 'Not enough DezoCoin' });
     }
   }
-
+  user.wheelSpins = (user.wheelSpins || 0) + 1;
   const totalWeight = WHEEL_SECTORS_12.reduce((s, x) => s + x.weight, 0);
   let r = Math.random() * totalWeight;
   let picked = WHEEL_SECTORS_12[0];
@@ -598,11 +599,14 @@ app.post('/api/shop/buy', auth, (req, res) => {
     const curMax = targetAd.maxPhotos || Math.max(3, (targetAd.photos || []).length);
     if (curMax >= 6) return res.status(400).json({ error: 'MAX_PHOTOS_6' });
     targetAd.maxPhotos = curMax + 1;
-  } else if (item.type === 'vip') {
+    } else if (item.type === 'vip') {
+    user.vipBought = (user.vipBought || 0) + 1;
     targetAd.vip = true;
     targetAd.vipUntil = Math.max(targetAd.vipUntil || now, now) + item.days * 86400000;
     targetAd.maxPhotos = 6;
   } else if (item.type === 'boost') {
+    user.boostBought = (user.boostBought || 0) + 1;
+    user.boostDaysTotal = (user.boostDaysTotal || 0) + item.days;
     targetAd.promoted = true;
     targetAd.promotedUntil = Math.max(targetAd.promotedUntil || now, now) + item.days * 86400000;
     if (!targetAd.originalCreated) targetAd.originalCreated = targetAd.created;
