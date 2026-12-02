@@ -242,7 +242,11 @@ app.post('/api/ads/:id/status', auth, (req, res) => {
   const ad = ads.find(a => a.id === req.params.id);
   const user = users.find(u => u.id === req.user.id);
   const isAdmin = user?.email === 'admin@dezo.gr' || user?.name?.trim().toUpperCase() === 'ALEX';
-  if (!ad || (ad.userId !== req.user.id && !isAdmin)) return res.status(403).json({ error: 'Forbidden' });
+    if (!ad || (ad.userId !== req.user.id && !isAdmin)) return res.status(403).json({ error: 'Forbidden' });
+  if (req.body.status === 'sold' && ad.status !== 'sold') {
+    const seller = users.find(u => u.id === ad.userId);
+    if (seller) seller.soldTotal = (seller.soldTotal || 0) + 1;
+  }
   ad.status = req.body.status;
   if (req.body.status === 'active') ad.created = Date.now();
   res.json(ad);
@@ -682,6 +686,51 @@ app.put('/api/ads/:id', auth, (req, res) => {
   if (phoneVisible !== undefined) ad.phoneVisible = Boolean(phoneVisible);
 
   res.json(ad);
+});
+// === ADMIN USER STATS & RAFFLE DATA ===
+function trackUserVisit(user) {
+  if (!user) return;
+  const today = getAthensDateStr(0);
+  if (user.lastVisitDate !== today) {
+    user.lastVisitDate = today;
+    user.visitDays = (user.visitDays || 0) + 1;
+  }
+}
+
+app.get('/api/admin/users-stats', auth, (req, res) => {
+  const me = users.find(u => u.id === req.user.id);
+  const isAdmin = me?.email === 'admin@dezo.gr' || me?.name?.trim().toUpperCase() === 'ALEX';
+  if (!isAdmin) return res.status(403).json({ error: 'Forbidden' });
+
+  const list = users.map(u => {
+    const uAds = ads.filter(a => a.userId === u.id);
+    const totalAds = uAds.length;
+    const totalSold = Math.max(u.soldTotal || 0, uAds.filter(a => a.status === 'sold').length);
+    const adsByCat = {};
+    const soldByCat = {};
+    uAds.forEach(a => {
+      adsByCat[a.category] = (adsByCat[a.category] || 0) + 1;
+      if (a.status === 'sold') soldByCat[a.category] = (soldByCat[a.category] || 0) + 1;
+    });
+    return {
+      id: u.id,
+      name: u.name || 'Χρήστης',
+      email: u.email || '',
+      phone: u.phone || '',
+      balance: u.balance || 0,
+      visitDays: u.visitDays || (u.lastStreakDate ? 1 : 0),
+      streakCount: u.streakCount || 0,
+      totalAds,
+      totalSold,
+      adsByCat,
+      soldByCat,
+      vipBought: u.vipBought || 0,
+      boostBought: u.boostBought || 0,
+      boostDaysTotal: u.boostDaysTotal || 0,
+      wheelSpins: u.wheelSpins || 0
+    };
+  });
+  res.json(list);
 });
 
 // Serve index.html from public
