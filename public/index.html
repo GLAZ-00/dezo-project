@@ -2032,6 +2032,84 @@ async function saveEditedAd(adId) {
     if (btn) { btn.disabled = false; btn.textContent = origBtnText; }
   }
 }
+async function openRaffleAdmin() {
+  if (typeof modPoll !== 'undefined' && modPoll) clearInterval(modPoll);
+  if (typeof treasureChestOpen !== 'undefined' && treasureChestOpen) closeTreasureChest();
+  const isEl = lang === 'el';
+  const box = document.getElementById('modChatZone');
+  if (!box) return;
+  box.innerHTML = `<div style="background:#0d2b1c; border:1.5px solid #d4a63a; border-radius:12px; padding:14px; color:#ffd24d; text-align:center;">${isEl ? 'Φόρτωση στατιστικών...' : 'Loading stats...'}</div>`;
+
+  let usersList = [];
+  try {
+    usersList = await api('/api/admin/users-stats');
+  } catch (e) {
+    box.innerHTML = `<div style="background:#fff; border:1px solid #e53935; border-radius:10px; padding:12px; color:#d32f2f;">${isEl ? 'Σφάλμα φόρτωσης δεδομένων' : 'Error loading data'}</div>`;
+    return;
+  }
+  window._adminStatsUsers = usersList;
+
+  box.innerHTML = `
+    <div style="background:linear-gradient(135deg, #0d2b1c 0%, #071910 100%); border:1.5px solid #d4a63a; border-radius:12px; padding:12px 14px; color:#fff; box-shadow:0 6px 20px rgba(0,0,0,0.22);">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(212,166,58,0.35); padding-bottom:8px; margin-bottom:10px;">
+        <strong style="color:#ffd24d; font-size:15px;">🏆 ${isEl ? 'Στατιστικά & Υποψήφιοι Κλήρωσης' : 'Stats & Raffle Candidates'} (${usersList.length})</strong>
+        <span onclick="document.getElementById('modChatZone').innerHTML=''" style="cursor:pointer; font-size:21px; color:#ffd24d; line-height:1; padding:0 4px;">&times;</span>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+        <select id="raffleCritSel" onchange="renderRaffleStatsList()" style="flex:1; min-width:150px; padding:5px 8px; border-radius:6px; border:1px solid #d4a63a; background:#091f14; color:#fff; font-size:12px;">
+          <option value="totalSold">${isEl ? 'Κατάταξη: Πωλήσεις (σύνολο)' : 'Sort: Sales (total)'}</option>
+          <option value="soldCat">${isEl ? 'Κατάταξη: Πωλήσεις στην κατηγορία' : 'Sort: Sales in category'}</option>
+          <option value="totalAds">${isEl ? 'Κατάταξη: Αγγελίες (σύνολο)' : 'Sort: Listings (total)'}</option>
+          <option value="adsCat">${isEl ? 'Κατάταξη: Αγγελίες στην κατηγορία' : 'Sort: Listings in category'}</option>
+          <option value="streakCount">${isEl ? 'Κατάταξη: Συνεχόμενες ημέρες (Streak)' : 'Sort: Consecutive days (Streak)'}</option>
+          <option value="visitDays">${isEl ? 'Κατάταξη: Ημέρες επίσκεψης' : 'Sort: Visit days'}</option>
+          <option value="boostDaysTotal">${isEl ? 'Κατάταξη: Ημέρες ανύψωσης (Boost)' : 'Sort: Boost days'}</option>
+          <option value="vipBought">${isEl ? 'Κατάταξη: Αγορές VIP' : 'Sort: VIP purchases'}</option>
+          <option value="wheelSpins">${isEl ? 'Κατάταξη: Περιστροφές τροχού' : 'Sort: Wheel spins'}</option>
+        </select>
+        <select id="raffleCatSel" onchange="renderRaffleStatsList()" style="flex:1; min-width:130px; padding:5px 8px; border-radius:6px; border:1px solid #d4a63a; background:#091f14; color:#fff; font-size:12px;">
+          <option value="">${isEl ? 'Όλες οι κατηγορίες' : 'All categories'}</option>
+          ${dezoCategories.map(c => `<option value="${c.id}">${isEl ? c.el : c.en}</option>`).join('')}
+        </select>
+      </div>
+      <div id="raffleUsersList" style="max-height:220px; overflow-y:auto; padding-right:2px;"></div>
+    </div>
+  `;
+  renderRaffleStatsList();
+}
+
+function renderRaffleStatsList() {
+  const isEl = lang === 'el';
+  const listEl = document.getElementById('raffleUsersList');
+  if (!listEl) return;
+  const crit = document.getElementById('raffleCritSel')?.value || 'totalSold';
+  const cat = document.getElementById('raffleCatSel')?.value || '';
+  const all = [...(window._adminStatsUsers || [])];
+
+  const getScore = (u) => {
+    if (crit === 'soldCat') return cat ? (u.soldByCat?.[cat] || 0) : (u.totalSold || 0);
+    if (crit === 'adsCat') return cat ? (u.adsByCat?.[cat] || 0) : (u.totalAds || 0);
+    return u[crit] || 0;
+  };
+
+  all.sort((a, b) => getScore(b) - getScore(a));
+
+  listEl.innerHTML = all.length ? all.map((u, idx) => {
+    const score = getScore(u);
+    return `
+      <div style="background:rgba(255,255,255,0.06); border:1px solid rgba(212,166,58,0.28); border-radius:8px; padding:8px 10px; margin-bottom:6px; font-size:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+          <strong style="color:#ffe07d; font-size:13px;">#${idx + 1} ${u.name}</strong>
+          <span style="background:rgba(212,166,58,0.22); border:1px solid #d4a63a; color:#ffd24d; font-weight:800; padding:2px 8px; border-radius:12px;">${score}</span>
+        </div>
+        <div style="color:#d1e7dd; margin-bottom:4px;">📞 ${u.phone || '—'} • ✉️ ${u.email || '—'}</div>
+        <div style="color:#a8d5ba; font-size:11px; line-height:1.4;">
+          ✅ ${isEl ? 'Πωλ.' : 'Sold'}: <b>${u.totalSold}</b> | 📦 ${isEl ? 'Αγγ.' : 'Ads'}: <b>${u.totalAds}</b> | 📅 ${isEl ? 'Επισκ.' : 'Visits'}: <b>${u.visitDays}</b> (🔥 ${u.streakCount}) | 🚀 Boost: <b>${u.boostDaysTotal}η</b> | 👑 VIP: <b>${u.vipBought}</b> | 🎡: <b>${u.wheelSpins}</b> | 🪙: <b>${u.balance} DC</b>
+        </div>
+      </div>
+    `;
+  }).join('') : `<div style="text-align:center; color:#ccc; padding:16px;">${isEl ? 'Δεν υπάρχουν χρήστες ακόμα' : 'No users yet'}</div>`;
+}
 </script>
 </body>
 </html>
