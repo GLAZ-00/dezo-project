@@ -561,50 +561,8 @@ async function loadAds(category, keepSearch) {
 
 function renderAds(list) {
   const main = document.getElementById('mainContent');
-  const isAdminHome = currentUser && (currentUser.email === 'admin@dezo.gr' || currentUser.name?.trim().toUpperCase() === 'ALEX');
-  const isMob = window.innerWidth <= 600;
-  const isEl = lang === 'el';
-  const tickerText = isEl
-    ? '🏆 ΜΕΓΑΛΗ ΚΛΗΡΩΣΗ ΔΕΖΩ! • Συμμετέχουν οι κορυφαίοι χρήστες με τις περισσότερες αγορές VIP & αναβαθμίσεις • Μεγάλο έπαθλο: 100 DezoCoin! ✨'
-    : '🏆 GRAND ΔΕΖΩ RAFFLE! • Top users with the most VIP purchases & boosts enter the draw • Grand Prize: 100 DezoCoin! ✨';
-  const demoCandidates = [
-    { name: 'Μιχάλης Π.', phone: '694***482', score: isEl ? '8 VIP' : '8 VIP' },
-    { name: 'Ελένη Κ.', phone: '697***193', score: isEl ? '6 VIP' : '6 VIP' },
-    { name: 'Γιώργος Δ.', phone: '698***705', score: isEl ? '5 VIP' : '5 VIP' },
-    { name: 'Μαρία Τ.', phone: '693***812', score: isEl ? '4 VIP' : '4 VIP' },
-    { name: 'Νίκος Α.', phone: '695***349', score: isEl ? '3 VIP' : '3 VIP' },
-    { name: 'Σοφία Λ.', phone: '690***621', score: isEl ? '2 VIP' : '2 VIP' }
-  ];
-  const rowsHtml = demoCandidates.map((c, idx) =>
-    '<div style="display:flex; align-items:center; justify-content:space-between; gap:4px; padding:' + (isMob ? '2px 6px' : '4px 8px') + '; margin-bottom:3px; background:' + (idx === 0 ? 'rgba(212,166,58,0.22)' : 'rgba(255,255,255,0.06)') + '; border:1px solid ' + (idx === 0 ? '#d4a63a' : 'rgba(212,166,58,0.25)') + '; border-radius:6px; font-size:' + (isMob ? '10.5px' : '12px') + '; white-space:nowrap;">' +
-      '<span style="overflow:hidden; text-overflow:ellipsis; color:#fff4d4;"><b style="color:#ffd24d;">#' + (idx + 1) + '</b> ' + c.name + ' <span style="color:#a8d5ba; font-size:' + (isMob ? '9.5px' : '11px') + ';">(' + c.phone + ')</span></span>' +
-      '<span style="color:#ffd24d; font-weight:800; flex-shrink:0;">' + c.score + '</span>' +
-    '</div>'
-  ).join('');
-
-  const bannerHtml =
-    '<style>@keyframes dezoMarquee { 0% { transform: translateX(0%); } 100% { transform: translateX(-50%); } }</style>' +
-    '<div style="position:sticky; top:0; z-index:45; background:#f5f5f5; padding-top:4px; margin-bottom:14px;">' +
-      '<div style="position:relative; background:linear-gradient(135deg, #0d2b1c 0%, #071910 100%); border:1.5px solid #d4a63a; box-shadow:0 3px 10px rgba(0,0,0,0.22); border-radius:12px; height:' + (isMob ? '128px' : '176px') + '; display:flex; flex-direction:column; overflow:hidden; padding:' + (isMob ? '4px 6px' : '6px 10px') + '; gap:' + (isMob ? '4px' : '6px') + ';">' +
-        (isAdminHome ? '<span onclick="this.parentElement.parentElement.style.display=\'none\'" title="Close" style="position:absolute; top:2px; right:6px; cursor:pointer; font-size:17px; line-height:1; color:#ffd24d; z-index:10; background:rgba(0,0,0,0.5); border-radius:50%; width:20px; height:20px; text-align:center;">&times;</span>' : '') +
-        '<div style="width:100%; overflow:hidden; background:rgba(0,0,0,0.38); border:1px solid rgba(212,166,58,0.45); border-radius:6px; padding:' + (isMob ? '2px 0' : '3px 0') + '; flex-shrink:0;">' +
-          '<div style="display:inline-block; white-space:nowrap; animation:dezoMarquee 22s linear infinite; font-size:' + (isMob ? '11px' : '13px') + '; font-weight:800; color:#ffd24d;">' +
-            '<span style="padding-right:40px;">' + tickerText + ' ' + dcLogo(isMob ? 13 : 15) + '</span>' +
-            '<span style="padding-right:40px;">' + tickerText + ' ' + dcLogo(isMob ? 13 : 15) + '</span>' +
-          '</div>' +
-        '</div>' +
-        '<div style="flex:1; display:flex; gap:' + (isMob ? '6px' : '10px') + '; min-height:0; overflow:hidden;">' +
-          '<div style="flex:0 0 40%; background:radial-gradient(circle, #14422c 0%, #06140d 100%); border:1.5px solid #d4a63a; border-radius:8px; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:4px; text-align:center; box-shadow:inset 0 0 12px rgba(0,0,0,0.75); position:relative;">' +
-            '<div style="font-size:' + (isMob ? '9px' : '10.5px') + '; color:#e6cfa3; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:2px;">🎰 ' + (isEl ? 'Κλήρωση' : 'Raffle') + '</div>' +
-            '<div id="raffleDrumSlot" style="width:94%; background:#040d08; border:1px solid #ffd24d; border-radius:6px; padding:' + (isMob ? '5px 3px' : '8px 6px') + '; color:#ffd24d; font-weight:900; font-size:' + (isMob ? '12px' : '15px') + '; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; box-shadow:0 0 8px rgba(255,210,77,0.28);">Μιχάλης Π.</div>' +
-            '<div style="font-size:' + (isMob ? '9px' : '11px') + '; color:#4ade80; font-weight:700; margin-top:3px;">100 ' + dcLogo(isMob ? 11 : 13) + '</div>' +
-          '</div>' +
-          '<div style="flex:1; min-width:0; overflow-y:auto; padding-right:2px;">' +
-            rowsHtml +
-          '</div>' +
-        '</div>' +
-      '</div>' +
-    '</div>';
+  const bannerHtml = '<div id="homeTopAdWrap" style="position:sticky; top:0; z-index:45; background:#f5f5f5; padding-top:4px; margin-bottom:14px;"></div>';
+  setTimeout(() => { if (typeof syncLiveRaffleBanner === 'function') syncLiveRaffleBanner(); }, 0);
    if (!list.length) { main.innerHTML = bannerHtml + `<p style="text-align:center;padding:40px;color:#888;">${lang === 'el' ? 'Δεν βρέθηκαν αγγελίες' : 'No listings found'}</p>`; return; }
   main.innerHTML = bannerHtml + `<div class="ads-grid">${list.map(ad => `
     <div class="ad-card" onclick="showAd('${ad.id}')">
