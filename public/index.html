@@ -9,7 +9,7 @@
 <style>
 :root { --primary: #00a046; --vip: #ff6b00; --bg: #f5f5f5; --card: #fff; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: #222; }
+ body { font-family: system-ui, -apple-system, sans-serif; background: radial-gradient(circle at 14% 16%, rgba(22,163,74,0.10) 0%, transparent 46%), radial-gradient(circle at 86% 22%, rgba(212,166,58,0.14) 0%, transparent 50%), radial-gradient(circle at 22% 84%, rgba(212,166,58,0.11) 0%, transparent 48%), radial-gradient(circle at 84% 82%, rgba(22,163,74,0.09) 0%, transparent 46%), #f7f6f0; background-attachment: fixed; color: #222; }
 header { background: #fff; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 4px rgba(0,0,0,.1); }
 .logo { font-size: 28px; font-weight: 800; color: var(--primary); cursor: pointer; }
 .logo span { font-size: 12px; display: block; font-weight: 400; color: #666; }
@@ -561,7 +561,7 @@ async function loadAds(category, keepSearch) {
 
 function renderAds(list) {
   const main = document.getElementById('mainContent');
-  const bannerHtml = '<div id="homeTopAdWrap" style="position:sticky; top:0; z-index:45; background:#f5f5f5; padding-top:4px; margin-bottom:14px;"></div>';
+   const bannerHtml = '<div id="homeTopAdWrap" style="position:sticky; top:0; z-index:45; background:transparent; padding-top:4px; margin-bottom:14px;"></div>';
   setTimeout(() => { if (typeof syncLiveRaffleBanner === 'function') syncLiveRaffleBanner(); }, 0);
    if (!list.length) { main.innerHTML = bannerHtml + `<p style="text-align:center;padding:40px;color:#888;">${lang === 'el' ? 'Δεν βρέθηκαν αγγελίες' : 'No listings found'}</p>`; return; }
   main.innerHTML = bannerHtml + `<div class="ads-grid">${list.map(ad => `
