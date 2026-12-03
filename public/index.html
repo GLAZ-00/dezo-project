@@ -2110,6 +2110,172 @@ function renderRaffleStatsList() {
     `;
   }).join('') : `<div style="text-align:center; color:#ccc; padding:16px;">${isEl ? 'Δεν υπάρχουν χρήστες ακόμα' : 'No users yet'}</div>`;
 }
+  let raffleAdminTab = 'users';
+
+async function openRaffleAdmin() {
+  if (typeof modPoll !== 'undefined' && modPoll) clearInterval(modPoll);
+  if (typeof treasureChestOpen !== 'undefined' && treasureChestOpen) closeTreasureChest();
+  const isEl = lang === 'el';
+  const box = document.getElementById('modChatZone');
+  if (!box) return;
+  box.innerHTML = '<div style="background:#0d2b1c;border:1.5px solid #d4a63a;border-radius:12px;padding:14px;color:#ffd24d;text-align:center;">' + (isEl ? 'Φόρτωση...' : 'Loading...') + '</div>';
+
+  let usersList = [], curRaffle = { active: false };
+  try {
+    [usersList, curRaffle] = await Promise.all([api('/api/admin/users-stats'), api('/api/raffle/current')]);
+  } catch (e) {
+    box.innerHTML = '<div style="background:#fff;border:1px solid #e53935;border-radius:10px;padding:12px;color:#d32f2f;">Error</div>';
+    return;
+  }
+  window._adminStatsUsers = usersList;
+  window._adminCurRaffle = curRaffle;
+
+  const isSetup = raffleAdminTab === 'setup';
+  const crits = [
+    ['totalSold', isEl ? 'Πωλήσεις (σύνολο)' : 'Sales (total)'],
+    ['soldCat', isEl ? 'Πωλήσεις στην κατηγορία' : 'Sales in category'],
+    ['totalAds', isEl ? 'Αγγελίες (σύνολο)' : 'Listings (total)'],
+    ['adsCat', isEl ? 'Αγγελίες στην κατηγορία' : 'Listings in category'],
+    ['streakCount', isEl ? 'Συνεχόμενες ημέρες (Streak)' : 'Consecutive days (Streak)'],
+    ['visitDays', isEl ? 'Ημέρες επίσκεψης' : 'Visit days'],
+    ['boostDaysTotal', isEl ? 'Ημέρες ανύψωσης (Boost)' : 'Boost days'],
+    ['vipBought', isEl ? 'Αγορές VIP' : 'VIP purchases'],
+    ['slotsBought', isEl ? 'Αγορές θέσεων (Slots)' : 'Slots purchased'],
+    ['wheelSpins', isEl ? 'Περιστροφές τροχού' : 'Wheel spins']
+  ];
+  const critOptions = crits.map(x => '<option value="' + x[0] + '">' + x[1] + '</option>').join('');
+  const catOptions = '<option value="">' + (isEl ? 'Όλες οι κατηγορίες' : 'All categories') + '</option>' +
+    dezoCategories.map(c => '<option value="' + c.id + '">' + (isEl ? c.el : c.en) + '</option>').join('');
+
+  const safeEl = (curRaffle.titleEl || '🏆 ΜΕΓΑΛΗ ΚΛΗΡΩΣΗ ΔΕΖΩ!').replace(/"/g, '&quot;');
+  const safeEn = (curRaffle.titleEn || '🏆 GRAND ΔΕΖΩ RAFFLE!').replace(/"/g, '&quot;');
+  const stTxt = curRaffle.active
+    ? (curRaffle.status === 'finished' ? '🏆 ' + (curRaffle.winner?.name || '') + ' (+' + curRaffle.prizeDc + ' DC)' : '🟢 Active (' + (curRaffle.candidates || []).length + ')')
+    : '⚪ Ad Mode';
+
+  box.innerHTML = [
+    '<div style="background:linear-gradient(135deg,#0d2b1c,#071910);border:1.5px solid #d4a63a;border-radius:12px;padding:12px;color:#fff;">',
+    '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;border-bottom:1px solid rgba(212,166,58,0.35);padding-bottom:8px;margin-bottom:10px;">',
+    '<strong style="color:#ffd24d;font-size:14px;">🏆 ' + (isSetup ? (isEl ? 'Διαχείριση' : 'Control') : (isEl ? 'Υποψήφιοι' : 'Candidates')) + '</strong>',
+    '<div style="display:flex;align-items:center;gap:8px;">',
+    '<button onclick="raffleAdminTab=(raffleAdminTab===\'users\'?\'setup\':\'users\');openRaffleAdmin();" style="padding:4px 10px;background:#f5cf6e;color:#1a1000;font-weight:800;border:none;border-radius:6px;cursor:pointer;font-size:11.5px;">' + (isSetup ? (isEl ? '👥 Λίστα ⇄' : '👥 Users ⇄') : (isEl ? '🎯 Έναρξη ⇄' : '🎯 Launch ⇄')) + '</button>',
+    '<span onclick="document.getElementById(\'modChatZone\').innerHTML=\'\'" style="cursor:pointer;font-size:21px;color:#ffd24d;line-height:1;">&times;</span>',
+    '</div></div>',
+    '<div style="display:' + (isSetup ? 'none' : 'block') + ';">',
+    '<div style="display:flex;gap:6px;margin-bottom:8px;">',
+    '<select id="raffleCritSel" onchange="renderRaffleStatsList()" style="flex:1;padding:5px;border-radius:6px;border:1px solid #d4a63a;background:#091f14;color:#fff;font-size:12px;">' + critOptions + '</select>',
+    '<select id="raffleCatSel" onchange="renderRaffleStatsList()" style="flex:1;padding:5px;border-radius:6px;border:1px solid #d4a63a;background:#091f14;color:#fff;font-size:12px;">' + catOptions + '</select>',
+    '</div><div id="raffleUsersList" style="max-height:215px;overflow-y:auto;"></div></div>',
+    '<div style="display:' + (isSetup ? 'block' : 'none') + ';font-size:12px;">',
+    '<input id="rfTitleEl" value="' + safeEl + '" style="width:100%;box-sizing:border-box;padding:6px;border-radius:6px;border:1px solid #d4a63a;background:#091f14;color:#fff;margin-bottom:5px;">',
+    '<input id="rfTitleEn" value="' + safeEn + '" style="width:100%;box-sizing:border-box;padding:6px;border-radius:6px;border:1px solid #d4a63a;background:#091f14;color:#fff;margin-bottom:6px;">',
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">',
+    '<select id="rfCrit" style="padding:5px;border-radius:6px;border:1px solid #d4a63a;background:#091f14;color:#fff;">' + critOptions + '</select>',
+    '<select id="rfCat" style="padding:5px;border-radius:6px;border:1px solid #d4a63a;background:#091f14;color:#fff;">' + catOptions + '</select></div>',
+    '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px;">',
+    '<select id="rfTopLimit" style="padding:5px;border-radius:6px;border:1px solid #d4a63a;background:#091f14;color:#fff;"><option value="5">TOP 5</option><option value="10" selected>TOP 10</option><option value="20">TOP 20</option></select>',
+    '<input id="rfMinScore" type="number" min="1" value="' + (curRaffle.minScore || 1) + '" title="Min" style="width:100%;box-sizing:border-box;padding:5px;border-radius:6px;border:1px solid #d4a63a;background:#091f14;color:#fff;">',
+    '<input id="rfPrizeDc" type="number" min="1" value="' + (curRaffle.prizeDc || 50) + '" title="DC" style="width:100%;box-sizing:border-box;padding:5px;border-radius:6px;border:1px solid #d4a63a;background:#091f14;color:#fff;"></div>',
+    '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">',
+    '<button onclick="adminStartRaffle()" style="padding:8px 4px;background:#4ade80;color:#052e16;font-weight:800;border:none;border-radius:7px;cursor:pointer;">📢 Banner</button>',
+    '<button onclick="adminDrawRaffle()" style="padding:8px 4px;background:#f5cf6e;color:#1a1000;font-weight:800;border:none;border-radius:7px;cursor:pointer;">🎰 Draw!</button>',
+    '<button onclick="adminStopRaffle()" style="padding:8px 4px;background:rgba(255,255,255,0.15);color:#fff;font-weight:700;border:1px solid #999;border-radius:7px;cursor:pointer;">📺 Ads</button></div>',
+    '<div style="margin-top:6px;font-size:11px;color:#a8d5ba;text-align:center;">' + stTxt + '</div></div></div>'
+  ].join('');
+
+  if (curRaffle.criterion) document.getElementById('rfCrit').value = curRaffle.criterion;
+  if (curRaffle.category) document.getElementById('rfCat').value = curRaffle.category;
+  if (curRaffle.topLimit) document.getElementById('rfTopLimit').value = String(curRaffle.topLimit);
+  renderRaffleStatsList();
+}
+function renderRaffleStatsList() {
+  const isEl = lang === 'el';
+  const listEl = document.getElementById('raffleUsersList');
+  if (!listEl) return;
+  const crit = document.getElementById('raffleCritSel')?.value || 'totalSold';
+  const cat = document.getElementById('raffleCatSel')?.value || '';
+  const all = [...(window._adminStatsUsers || [])];
+  const getScore = (u) => crit === 'soldCat' ? (cat ? (u.soldByCat?.[cat] || 0) : (u.totalSold || 0)) : crit === 'adsCat' ? (cat ? (u.adsByCat?.[cat] || 0) : (u.totalAds || 0)) : (u[crit] || 0);
+  all.sort((a, b) => getScore(b) - getScore(a));
+  listEl.innerHTML = all.length ? all.map((u, idx) => {
+    const isAdm = u.email === 'admin@dezo.gr' || u.name?.trim().toUpperCase() === 'ALEX';
+    return '<div style="background:rgba(255,255,255,0.06);border:1px solid rgba(212,166,58,0.28);border-radius:8px;padding:7px 9px;margin-bottom:5px;font-size:12px;">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;"><strong style="color:#ffe07d;">#' + (idx + 1) + ' ' + u.name + (isAdm ? ' (Admin)' : '') + '</strong><span style="background:rgba(212,166,58,0.22);border:1px solid #d4a63a;color:#ffd24d;font-weight:800;padding:1px 8px;border-radius:12px;">' + getScore(u) + '</span></div>' +
+      '<div style="color:#d1e7dd;margin-bottom:3px;font-size:11.5px;">📞 ' + (u.phone || '—') + ' • ✉️ ' + (u.email || '—') + '</div>' +
+      '<div style="color:#a8d5ba;font-size:11px;">✅ ' + u.totalSold + ' | 📦 ' + u.totalAds + ' | 📅 ' + u.visitDays + ' (🔥 ' + u.streakCount + ') | 🚀 ' + u.boostDaysTotal + 'η | 👑 ' + u.vipBought + ' | ➕ ' + (u.slotsBought || 0) + ' | 🎡 ' + u.wheelSpins + ' | 🪙 ' + u.balance + ' DC</div></div>';
+  }).join('') : '<div style="text-align:center;color:#ccc;padding:14px;">No users yet</div>';
+}
+
+async function adminStartRaffle() {
+  const res = await api('/api/admin/raffle/start', { method: 'POST', body: JSON.stringify({
+    titleEl: document.getElementById('rfTitleEl')?.value, titleEn: document.getElementById('rfTitleEn')?.value,
+    criterion: document.getElementById('rfCrit')?.value, category: document.getElementById('rfCat')?.value,
+    topLimit: document.getElementById('rfTopLimit')?.value, minScore: document.getElementById('rfMinScore')?.value,
+    prizeDc: document.getElementById('rfPrizeDc')?.value
+  }) });
+  if (res.error) return alert(res.error);
+  alert('✅ Banner updated! Candidates: ' + (res.candidates || []).length);
+  openRaffleAdmin();
+}
+
+async function adminDrawRaffle() {
+  if (!confirm(lang === 'el' ? 'Εκκίνηση τελικής κλήρωσης τώρα;' : 'Run final draw now?')) return;
+  const res = await api('/api/admin/raffle/draw', { method: 'POST' });
+  if (res.error) return alert(res.error);
+  alert('🎉 Winner: ' + res.raffle.winner.name + ' (+' + res.raffle.prizeDc + ' DC)!');
+  openRaffleAdmin();
+}
+
+async function adminStopRaffle() {
+  await api('/api/admin/raffle/stop', { method: 'POST' });
+  alert('📺 Ad mode active');
+  openRaffleAdmin();
+}
+
+let _lastPlayedRaffleSpinId = null, _idleDrumTimer = null;
+async function syncLiveRaffleBanner() {
+  const wrap = document.getElementById('homeTopAdWrap');
+  if (!wrap) return;
+  const isAdm = currentUser && (currentUser.email === 'admin@dezo.gr' || currentUser.name?.trim().toUpperCase() === 'ALEX');
+  const isMob = window.innerWidth <= 600, isEl = lang === 'el';
+  let data = { active: false };
+  try { data = await api('/api/raffle/current'); } catch (e) {}
+  if (_idleDrumTimer) { clearInterval(_idleDrumTimer); _idleDrumTimer = null; }
+  if (!data || !data.active) {
+    wrap.innerHTML = '<div style="position:relative;background:#fff;border:1px solid #d4a63a;border-radius:12px;height:' + (isMob ? '128px' : '176px') + ';">' + (isAdm ? '<span onclick="this.parentElement.parentElement.style.display=\'none\'" style="position:absolute;top:8px;right:12px;cursor:pointer;font-size:18px;color:#d4a63a;">&times;</span>' : '') + '</div>';
+    return;
+  }
+  const cands = data.candidates || [];
+  const ticker = (isEl ? data.titleEl : data.titleEn) + ' • ' + (isEl ? 'Έπαθλο' : 'Prize') + ': ' + data.prizeDc + ' DezoCoin! ✨';
+  const rows = cands.length ? cands.map((c, idx) => '<div style="display:flex;justify-content:space-between;padding:3px 6px;margin-bottom:3px;background:rgba(255,255,255,0.06);border:1px solid rgba(212,166,58,0.28);border-radius:6px;font-size:' + (isMob ? '10.5px' : '12px') + ';white-space:nowrap;"><span style="overflow:hidden;text-overflow:ellipsis;color:#fff4d4;"><b style="color:#ffd24d;">#' + (idx + 1) + '</b> ' + c.name + ' <span style="color:#a8d5ba;">(' + c.phoneMasked + ')</span></span><span style="color:#ffd24d;font-weight:800;">' + (isEl ? c.badgeEl : c.badgeEn) + '</span></div>').join('') : '<div style="color:#a8d5ba;font-size:11px;text-align:center;padding-top:18px;">Waiting...</div>';
+  const initTxt = data.status === 'finished' && data.winner ? '🏆 ' + data.winner.name : (cands[0]?.name || '...');
+  wrap.innerHTML = [
+    '<style>@keyframes dezoMarquee{0%{transform:translateX(0%)}100%{transform:translateX(-50%)}}</style>',
+    '<div style="position:relative;background:linear-gradient(135deg,#0d2b1c,#071910);border:1.5px solid #d4a63a;border-radius:12px;height:' + (isMob ? '128px' : '176px') + ';display:flex;flex-direction:column;overflow:hidden;padding:5px 8px;gap:5px;">',
+    (isAdm ? '<span onclick="this.parentElement.parentElement.style.display=\'none\'" style="position:absolute;top:2px;right:6px;cursor:pointer;font-size:17px;color:#ffd24d;z-index:10;">&times;</span>' : ''),
+    '<div style="width:100%;overflow:hidden;background:rgba(0,0,0,0.38);border:1px solid rgba(212,166,58,0.45);border-radius:6px;padding:2px 0;flex-shrink:0;"><div style="display:inline-block;white-space:nowrap;animation:dezoMarquee 22s linear infinite;font-size:' + (isMob ? '11px' : '13px') + ';font-weight:800;color:#ffd24d;"><span style="padding-right:40px;">' + ticker + '</span><span style="padding-right:40px;">' + ticker + '</span></div></div>',
+    '<div style="flex:1;display:flex;gap:8px;min-height:0;overflow:hidden;">',
+    '<div style="flex:0 0 40%;background:#06140d;border:1.5px solid #d4a63a;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px;text-align:center;">',
+    '<div id="raffleDrumSub" style="font-size:9.5px;color:#e6cfa3;margin-bottom:2px;">' + (data.status === 'finished' ? '🎉 WINNER!' : '🎰 RAFFLE') + '</div>',
+    '<div id="raffleDrumSlot" style="width:94%;background:#040d08;border:1px solid #ffd24d;border-radius:6px;padding:6px 4px;color:#ffd24d;font-weight:900;font-size:' + (isMob ? '11.5px' : '14.5px') + ';overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + initTxt + '</div>',
+    '<div id="raffleDrumFoot" style="font-size:10px;color:#4ade80;font-weight:700;margin-top:3px;">' + (data.status === 'finished' && data.winner ? data.winner.phoneMasked + ' • +' + data.prizeDc + ' DC' : data.prizeDc + ' DC') + '</div></div>',
+    '<div style="flex:1;min-width:0;overflow-y:auto;">' + rows + '</div></div></div>'
+  ].join('');
+  if (data.status === 'finished' && data.winner && data.spinId && _lastPlayedRaffleSpinId !== data.spinId && cands.length) {
+    _lastPlayedRaffleSpinId = data.spinId;
+    let step = 0;
+    const runStep = () => {
+      const el = document.getElementById('raffleDrumSlot');
+      if (!el) return;
+      if (step < 26) { el.textContent = cands[step % cands.length].name; if (typeof playWheelTick === 'function') playWheelTick(); step++; setTimeout(runStep, 60 + step * 11); }
+      else { el.textContent = '🏆 ' + data.winner.name; if (typeof playPrizeSound === 'function') playPrizeSound(0); }
+    };
+    runStep();
+  } else if (data.status === 'open' && cands.length > 1) {
+    let i = 0;
+    _idleDrumTimer = setInterval(() => { const el = document.getElementById('raffleDrumSlot'); if (!el) return clearInterval(_idleDrumTimer); i = (i + 1) % cands.length; el.textContent = cands[i].name; }, 1800);
+  }
+}
 </script>
 </body>
 </html>
