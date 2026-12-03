@@ -2032,6 +2032,7 @@ async function saveEditedAd(adId) {
     if (btn) { btn.disabled = false; btn.textContent = origBtnText; }
   }
 }
+let raffleAdminTab = 'users';
 async function openRaffleAdmin() {
   if (typeof modPoll !== 'undefined' && modPoll) clearInterval(modPoll);
   if (typeof treasureChestOpen !== 'undefined' && treasureChestOpen) closeTreasureChest();
