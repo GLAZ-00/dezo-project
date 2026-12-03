@@ -592,7 +592,8 @@ app.post('/api/shop/buy', auth, (req, res) => {
   }
 
   const now = Date.now();
-  if (item.type === 'slot') {
+    if (item.type === 'slot') {
+    user.slotsBought = (user.slotsBought || 0) + item.count;
     if (!user.extraSlotsByCat) user.extraSlotsByCat = {};
     user.extraSlotsByCat[category] = (user.extraSlotsByCat[category] || 0) + item.count;
   } else if (item.type === 'photo') {
@@ -735,6 +736,147 @@ app.get('/api/admin/users-stats', auth, (req, res) => {
     };
   });
   res.json(list);
+});
+// === LIVE RAFFLE ENGINE (BANNER + ADMIN) ===
+let activeRaffle = null;
+let raffleHistory = [];
+
+function maskPhoneSafe(phone) {
+  const s = String(phone || '').replace(/\s+/g, '');
+  if (s.length < 6) return '***';
+  return s.slice(0, 3) + '***' + s.slice(-3);
+}
+
+function getUserMetricScore(u, criterion, category) {
+  const uAds = ads.filter(a => a.userId === u.id);
+  if (criterion === 'totalSold') return Math.max(u.soldTotal || 0, uAds.filter(a => a.status === 'sold').length);
+  if (criterion === 'soldCat') return category ? uAds.filter(a => a.category === category && a.status === 'sold').length : Math.max(u.soldTotal || 0, uAds.filter(a => a.status === 'sold').length);
+  if (criterion === 'totalAds') return uAds.length;
+  if (criterion === 'adsCat') return category ? uAds.filter(a => a.category === category).length : uAds.length;
+  if (criterion === 'streakCount') return u.streakCount || 0;
+  if (criterion === 'visitDays') return u.visitDays || (u.lastStreakDate ? 1 : 0);
+  if (criterion === 'boostDaysTotal') return u.boostDaysTotal || 0;
+  if (criterion === 'vipBought') return u.vipBought || 0;
+  if (criterion === 'slotsBought') return u.slotsBought || 0;
+  if (criterion === 'wheelSpins') return u.wheelSpins || 0;
+  return 0;
+}
+
+function formatMetricBadge(score, criterion, isEl) {
+  const map = {
+    totalSold: isEl ? 'πωλ.' : 'sold',
+    soldCat: isEl ? 'πωλ.' : 'sold',
+    totalAds: isEl ? 'αγγ.' : 'ads',
+    adsCat: isEl ? 'αγγ.' : 'ads',
+    streakCount: isEl ? 'ημ. σειρά' : 'd. streak',
+    visitDays: isEl ? 'επισκ.' : 'visits',
+    boostDaysTotal: isEl ? 'ημ. Boost' : 'd. Boost',
+    vipBought: 'VIP',
+    slotsBought: isEl ? 'θέσεις' : 'slots',
+    wheelSpins: isEl ? 'περιστρ.' : 'spins'
+  };
+  return `${score} ${map[criterion] || ''}`.trim();
+}
+
+function buildRaffleCandidates(cfg) {
+  if (!cfg) return [];
+  const limit = Math.max(2, Math.min(50, Number(cfg.topLimit) || 10));
+  const minScore = Math.max(1, Number(cfg.minScore) || 1);
+  return users
+    .filter(u => u.email !== 'admin@dezo.gr' && u.name?.trim().toUpperCase() !== 'ALEX')
+    .map(u => {
+      const score = getUserMetricScore(u, cfg.criterion, cfg.category);
+      return {
+        id: u.id,
+        name: u.name || 'Χρήστης',
+        phoneMasked: maskPhoneSafe(u.phone),
+        score,
+        badgeEl: formatMetricBadge(score, cfg.criterion, true),
+        badgeEn: formatMetricBadge(score, cfg.criterion, false)
+      };
+    })
+    .filter(x => x.score >= minScore)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit);
+}
+
+app.get('/api/raffle/current', (req, res) => {
+  if (!activeRaffle) return res.json({ active: false });
+  const candidates = activeRaffle.status === 'finished'
+    ? (activeRaffle.frozenCandidates || [])
+    : buildRaffleCandidates(activeRaffle);
+  res.json({
+    active: true,
+    ...activeRaffle,
+    candidates
+  });
+});
+
+app.post('/api/admin/raffle/start', auth, (req, res) => {
+  const me = users.find(u => u.id === req.user.id);
+  const isAdmin = me?.email === 'admin@dezo.gr' || me?.name?.trim().toUpperCase() === 'ALEX';
+  if (!isAdmin) return res.status(403).json({ error: 'Forbidden' });
+
+  const { titleEl, titleEn, criterion, category, topLimit, minScore, prizeDc } = req.body;
+  activeRaffle = {
+    id: uuidv4(),
+    status: 'open',
+    titleEl: (titleEl || '🏆 ΜΕΓΑΛΗ ΚΛΗΡΩΣΗ ΔΕΖΩ!').trim(),
+    titleEn: (titleEn || '🏆 GRAND ΔΕΖΩ RAFFLE!').trim(),
+    criterion: criterion || 'vipBought',
+    category: category || '',
+    topLimit: Math.max(2, Math.min(50, Number(topLimit) || 10)),
+    minScore: Math.max(1, Number(minScore) || 1),
+    prizeDc: Math.max(1, Number(prizeDc) || 50),
+    startedAt: Date.now(),
+    winner: null,
+    spinId: null
+  };
+  res.json({ ok: true, raffle: activeRaffle, candidates: buildRaffleCandidates(activeRaffle) });
+});
+
+app.post('/api/admin/raffle/draw', auth, (req, res) => {
+  const me = users.find(u => u.id === req.user.id);
+  const isAdmin = me?.email === 'admin@dezo.gr' || me?.name?.trim().toUpperCase() === 'ALEX';
+  if (!isAdmin) return res.status(403).json({ error: 'Forbidden' });
+  if (!activeRaffle) return res.status(400).json({ error: 'NO_ACTIVE_RAFFLE' });
+
+  const candidates = buildRaffleCandidates(activeRaffle);
+  if (!candidates.length) return res.status(400).json({ error: 'NO_CANDIDATES' });
+
+  const winIdx = Math.floor(Math.random() * candidates.length);
+  const picked = candidates[winIdx];
+  const winnerUser = users.find(u => u.id === picked.id);
+  if (winnerUser) {
+    grantBonusDc(winnerUser, activeRaffle.prizeDc, `🏆 Νικητής Κλήρωσης / Raffle Winner (+${activeRaffle.prizeDc} DC)`);
+  }
+
+  activeRaffle.status = 'finished';
+  activeRaffle.frozenCandidates = candidates;
+  activeRaffle.winner = picked;
+  activeRaffle.winnerIndex = winIdx;
+  activeRaffle.spinId = uuidv4();
+  activeRaffle.finishedAt = Date.now();
+
+  raffleHistory.unshift({
+    id: activeRaffle.id,
+    titleEl: activeRaffle.titleEl,
+    titleEn: activeRaffle.titleEn,
+    prizeDc: activeRaffle.prizeDc,
+    winnerName: picked.name,
+    winnerPhone: winnerUser?.phone || picked.phoneMasked,
+    finishedAt: activeRaffle.finishedAt
+  });
+
+  res.json({ ok: true, raffle: activeRaffle, candidates });
+});
+
+app.post('/api/admin/raffle/stop', auth, (req, res) => {
+  const me = users.find(u => u.id === req.user.id);
+  const isAdmin = me?.email === 'admin@dezo.gr' || me?.name?.trim().toUpperCase() === 'ALEX';
+  if (!isAdmin) return res.status(403).json({ error: 'Forbidden' });
+  activeRaffle = null;
+  res.json({ ok: true });
 });
 
 // Serve index.html from public
