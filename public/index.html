@@ -1203,7 +1203,7 @@ async function toggleTreasureChest() {
   if (!box) return;
 
   box.innerHTML = `
-    <div id="treasureChestPanel" style="background:linear-gradient(135deg, #0d2b1c 0%, #071910 100%); border:1.5px solid #d4a63a; border-radius:12px; padding:14px 16px; color:#fff; box-shadow:0 6px 20px rgba(0,0,0,0.22);">
+      <div style="background:linear-gradient(135deg, #24543d 0%, #193d2c 100%); border:1.5px solid #d4a63a; border-radius:12px; padding:12px 14px; color:#fff; box-shadow:0 6px 20px rgba(0,0,0,0.18);">
       <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(212,166,58,0.35); padding-bottom:8px; margin-bottom:10px;">
         <strong style="color:#ffd24d; font-size:15px;">✨ ${isEl ? 'Ο Θησαυρός μου (Μπόνους & Δώρα 7 ημερών)' : 'My Treasure (7-Day Bonuses & Rewards)'}</strong>
         <span onclick="closeTreasureChest()" title="${isEl ? 'Κλείσιμο' : 'Close'}" style="cursor:pointer; font-size:20px; color:#ffd24d; line-height:1; padding:0 4px;">&times;</span>
