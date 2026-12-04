@@ -2172,13 +2172,13 @@ async function syncLiveRaffleBanner() {
   const initTxt = data.status === 'finished' && data.winner ? '🏆 ' + data.winner.name : (cands[0]?.name || '...');
 wrap.innerHTML = [
     '<style>@keyframes dezoMarquee{0%{transform:translateX(0%)}100%{transform:translateX(-50%)}}</style>',
-    '<div style="position:relative;background:linear-gradient(135deg,#0d2b1c,#071910);border:1.5px solid #d4a63a;border-radius:12px;height:' + (isMob ? '128px' : '176px') + ';display:flex;flex-direction:column;overflow:hidden;padding:5px 8px;gap:5px;">',
+    '<div style="position:relative;background:linear-gradient(135deg,#24543d,#193d2c);border:1.5px solid #d4a63a;border-radius:12px;height:' + (isMob ? '128px' : '176px') + ';display:flex;flex-direction:column;overflow:hidden;padding:5px 8px;gap:5px;">',
     (isAdm ? '<span onclick="this.parentElement.parentElement.style.display=\'none\'" style="position:absolute;top:2px;right:6px;cursor:pointer;font-size:17px;color:#ffd24d;z-index:10;">&times;</span>' : ''),
-    '<div style="width:100%;overflow:hidden;background:rgba(0,0,0,0.38);border:1px solid rgba(212,166,58,0.45);border-radius:6px;padding:2px 0;flex-shrink:0;"><div style="display:inline-block;white-space:nowrap;animation:dezoMarquee 22s linear infinite;font-size:' + (isMob ? '11px' : '13px') + ';font-weight:800;color:#ffd24d;"><span style="padding-right:40px;">' + ticker + '</span><span style="padding-right:40px;">' + ticker + '</span></div></div>',
+    '<div style="width:100%;overflow:hidden;background:rgba(16,42,30,0.55);border:1px solid rgba(212,166,58,0.45);border-radius:6px;padding:2px 0;flex-shrink:0;"><div style="display:inline-block;white-space:nowrap;animation:dezoMarquee 22s linear infinite;font-size:' + (isMob ? '11px' : '13px') + ';font-weight:800;color:#ffd24d;"><span style="padding-right:40px;">' + ticker + '</span><span style="padding-right:40px;">' + ticker + '</span></div></div>',
     '<div style="flex:1;display:flex;gap:8px;min-height:0;overflow:hidden;">',
-    '<div style="flex:0 0 40%;background:#06140d;border:1.5px solid #d4a63a;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px;text-align:center;">',
-     '<div id="raffleDrumSub" style="font-size:9.5px;color:#e6cfa3;margin-bottom:2px;">' + (data.status === 'finished' ? (isEl ? '🎉 ΝΙΚΗΤΗΣ!' : '🎉 WINNER!') : (isEl ? '🎰 ΚΛΗΡΩΣΗ' : '🎰 RAFFLE')) + '</div>',
-    '<div id="raffleDrumSlot" style="width:94%;background:#040d08;border:1px solid #ffd24d;border-radius:6px;padding:6px 4px;color:#ffd24d;font-weight:900;font-size:' + (isMob ? '11.5px' : '14.5px') + ';overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + initTxt + '</div>',
+    '<div style="flex:0 0 40%;background:#163828;border:1.5px solid #d4a63a;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px;text-align:center;">',
+    '<div id="raffleDrumSub" style="font-size:9.5px;color:#e6cfa3;margin-bottom:2px;">' + (data.status === 'finished' ? (isEl ? '🎉 ΝΙΚΗΤΗΣ!' : '🎉 WINNER!') : (isEl ? '🎰 ΚΛΗΡΩΣΗ' : '🎰 RAFFLE')) + '</div>',
+    '<div id="raffleDrumSlot" style="width:94%;background:#102a1e;border:1px solid #ffd24d;border-radius:6px;padding:6px 4px;color:#ffd24d;font-weight:900;font-size:' + (isMob ? '11.5px' : '14.5px') + ';overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + initTxt + '</div>',
     '<div id="raffleDrumFoot" style="font-size:10px;color:#4ade80;font-weight:700;margin-top:3px;">' + (data.status === 'finished' && data.winner ? data.winner.phoneMasked + ' • +' + data.prizeDc + ' DC' : data.prizeDc + ' DC') + '</div></div>',
     '<div style="flex:1;min-width:0;overflow-y:auto;">' + rows + '</div></div></div>'
   ].join('');
