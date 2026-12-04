@@ -16,6 +16,13 @@ const JWT_SECRET = 'dezo-secret-key-change-in-production';
 
 app.use(cors());
 app.use(express.json());
+app.get(['/image_a5b4c9c7.jpg', '/image_ebb1839b.jpg'], async (req, res, next) => {
+  try {
+    const { data, info } = await sharp(path.join(__dirname, 'public', req.path)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    for (let i = 0; i < data.length; i += 4) if (data[i] > 235 && data[i + 1] > 235 && data[i + 2] > 235) data[i + 3] = 0;
+    res.type('png').send(await sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } }).png().toBuffer());
+  } catch { next(); }
+});
 app.use(express.static('public'));
 app.use('/uploads', express.static('uploads'));
 
