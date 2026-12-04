@@ -2172,7 +2172,7 @@ async function syncLiveRaffleBanner() {
   const initTxt = data.status === 'finished' && data.winner ? '🏆 ' + data.winner.name : (cands[0]?.name || '...');
 wrap.innerHTML = [
     '<style>@keyframes dezoMarquee{0%{transform:translateX(0%)}100%{transform:translateX(-50%)}}</style>',
-        '    '<div style="position:relative;background:linear-gradient(135deg,#3d7a5b,#2d5e45);border:1.5px solid #d4a63a;border-radius:12px;height:' + (isMob ? '128px' : '176px') + ';display:flex;flex-direction:column;overflow:hidden;padding:5px 8px;gap:5px;">',
+    '<div style="position:relative;background:linear-gradient(135deg,#3d7a5b,#2d5e45);border:1.5px solid #d4a63a;border-radius:12px;height:' + (isMob ? '128px' : '176px') + ';display:flex;flex-direction:column;overflow:hidden;padding:5px 8px;gap:5px;">',
     (isAdm ? '<span onclick="this.parentElement.parentElement.style.display=\'none\'" style="position:absolute;top:2px;right:6px;cursor:pointer;font-size:17px;color:#ffd24d;z-index:10;">&times;</span>' : ''),
     '<div style="width:100%;overflow:hidden;background:#112e20;border:1px solid rgba(212,166,58,0.6);border-radius:6px;padding:2px 0;flex-shrink:0;"><div style="display:inline-block;white-space:nowrap;animation:dezoMarquee 22s linear infinite;font-size:' + (isMob ? '11px' : '13px') + ';font-weight:800;color:#ffe680;"><span style="padding-right:40px;">' + ticker + '</span><span style="padding-right:40px;">' + ticker + '</span></div></div>',
     '<div style="flex:1;display:flex;gap:8px;min-height:0;overflow:hidden;">',
