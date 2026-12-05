@@ -1102,8 +1102,8 @@ async function showCabinet() {
   const euroBal = typeof currentUser.euroBalance === 'number' ? currentUser.euroBalance : 0;
   const dcBal = typeof currentUser.balance === 'number' ? currentUser.balance : 0;
 
-    const _p1 = new Image(); _p1.src = '/image_a5b4c9c7.jpg';
-  const _p2 = new Image(); _p2.src = '/image_ebb1839b.jpg';
+        const _p1 = new Image(); _p1.src = '/image_a5b4c9c7.jpg';
+  const _p2 = new Image(); _p2.src = '/IMG_SEGMENT_20261205_105453.png';
 
   document.getElementById('mainContent').innerHTML = `
     <div style="position:relative; background:#fff; border:1px solid #d4a63a; box-shadow:0 1px 4px rgba(212,166,58,0.12); border-radius:12px; height:${window.innerWidth <= 600 ? '128px' : '176px'}; margin-top:${window.innerWidth <= 600 ? '0px' : '-11px'}; padding:12px 16px; margin-bottom:14px;">
@@ -1115,8 +1115,9 @@ async function showCabinet() {
     <div id="cabinetTopWidgets" style="position:relative; min-height:155px; margin-bottom:16px; display:flex; align-items:center; justify-content:center;">
           <div id="luckyChanceSlot" style="display:flex; align-items:flex-end; justify-content:center; gap:14px; transform:translateX(-34px); z-index:2;">
         <div onclick="toggleTreasureChest()" title="${lang === 'el' ? 'Ο Θησαυρός μου' : 'My Treasure'}" style="cursor:pointer; display:inline-flex; flex-direction:column; align-items:center; transition:transform .2s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
-          <div style="height:122px; padding-top:8px; box-sizing:border-box; display:flex; align-items:flex-end; justify-content:center;">
-            <img id="treasureChestImg" src="/image_a5b4c9c7.jpg" alt="My Treasure" style="mix-blend-mode:multiply;height:110px; width:auto; object-fit:contain; mix-blend-mode:multiply; filter:contrast(1.06);">
+          <div style="position:relative; height:122px; width:96px; padding-top:8px; box-sizing:border-box; display:flex; align-items:flex-end; justify-content:center;">
+            <img id="treasureChestImg" src="/image_a5b4c9c7.jpg" alt="My Treasure" style="height:110px; width:auto; object-fit:contain; filter:contrast(1.06); opacity:1; transition:opacity 1.3s ease-in-out;">
+            <img id="treasureChestOpenImg" src="/IMG_SEGMENT_20261205_105453.png" alt="My Treasure Open" style="position:absolute; bottom:0; left:50%; transform:translateX(-50%) scale(0.96); height:114px; width:auto; object-fit:contain; filter:contrast(1.06) drop-shadow(0 0 10px rgba(0,230,118,0.45)); opacity:0; pointer-events:none; transition:opacity 1.3s ease-in-out, transform 1.3s ease-out;">
           </div>
           <span style="font-size:12px; font-weight:800; color:#b37819; margin-top:4px; letter-spacing:0.3px; white-space:nowrap;">${lang === 'el' ? 'Ο Θησαυρός μου' : 'My Treasure'}</span>
          </div>
@@ -1183,7 +1184,9 @@ let treasureChestOpen = false;
 function closeTreasureChest() {
   treasureChestOpen = false;
   const img = document.getElementById('treasureChestImg');
-  if (img) img.src = '/image_a5b4c9c7.jpg';
+  const openImg = document.getElementById('treasureChestOpenImg');
+  if (img) img.style.opacity = '1';
+  if (openImg) { openImg.style.opacity = '0'; openImg.style.transform = 'translateX(-50%) scale(0.96)'; }
   const box = document.getElementById('modChatZone');
   if (box && document.getElementById('treasureChestPanel')) box.innerHTML = '';
 }
@@ -1193,9 +1196,10 @@ async function toggleTreasureChest() {
   if (typeof modPoll !== 'undefined' && modPoll) clearInterval(modPoll);
   treasureChestOpen = true;
   const img = document.getElementById('treasureChestImg');
-  if (img) img.src = '/image_ebb1839b.jpg';
+  const openImg = document.getElementById('treasureChestOpenImg');
+  if (img) img.style.opacity = '0';
+  if (openImg) { openImg.style.opacity = '1'; openImg.style.transform = 'translateX(-50%) scale(1)'; }
   if (typeof playWheelTick === 'function') playWheelTick();
-
   const isEl = lang === 'el';
   const refLink = `${window.location.origin}/?ref=${encodeURIComponent(currentUser.id || '')}`;
   const box = document.getElementById('modChatZone');
