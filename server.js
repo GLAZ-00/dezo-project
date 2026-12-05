@@ -530,6 +530,7 @@ app.post('/api/treasure/use', auth, (req, res) => {
     if (!category) return res.status(400).json({ error: 'SELECT_CATEGORY' });
     if (!user.extraSlotsByCat) user.extraSlotsByCat = {};
     user.extraSlotsByCat[category] = (user.extraSlotsByCat[category] || 0) + 1;
+    user.slotsBought = (user.slotsBought || 0) + 1;
     user.treasure.splice(idx, 1);
     return res.json({ ok: true, extraSlotsByCat: user.extraSlotsByCat, treasure: user.treasure });
   }
@@ -541,14 +542,17 @@ app.post('/api/treasure/use', auth, (req, res) => {
   if (item.code === 'vip_21') {
     ad.vip = true;
     ad.vipUntil = now + 21 * 86400000;
+     user.vipBought = (user.vipBought || 0) + 3;
     } else if (item.code === 'boost_5' || item.code === 'promo_5') {
     ad.promoted = true;
     ad.promotedUntil = now + 5 * 86400000;
     ad.created = now;
+     user.boostDaysTotal = (user.boostDaysTotal || 0) + 5;
     } else if (item.code === 'boost_3' || item.code === 'promo_3') {
     ad.promoted = true;
     ad.promotedUntil = now + 3 * 86400000;
     ad.created = now;
+   user.boostDaysTotal = (user.boostDaysTotal || 0) + 3;
   }
   user.treasure.splice(idx, 1);
   res.json({ ok: true, ad, treasure: user.treasure });
