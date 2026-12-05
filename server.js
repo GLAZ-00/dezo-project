@@ -541,11 +541,11 @@ app.post('/api/treasure/use', auth, (req, res) => {
   if (item.code === 'vip_21') {
     ad.vip = true;
     ad.vipUntil = now + 21 * 86400000;
-  } else if (item.code === 'promo_5') {
+    } else if (item.code === 'boost_5' || item.code === 'promo_5') {
     ad.promoted = true;
     ad.promotedUntil = now + 5 * 86400000;
     ad.created = now;
-  } else if (item.code === 'promo_3') {
+    } else if (item.code === 'boost_3' || item.code === 'promo_3') {
     ad.promoted = true;
     ad.promotedUntil = now + 3 * 86400000;
     ad.created = now;
