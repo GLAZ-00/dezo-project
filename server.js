@@ -608,7 +608,7 @@ app.post('/api/shop/buy', auth, (req, res) => {
     if (curMax >= 6) return res.status(400).json({ error: 'MAX_PHOTOS_6' });
     targetAd.maxPhotos = curMax + 1;
     } else if (item.type === 'vip') {
-    user.vipBought = (user.vipBought || 0) + 1;
+   user.vipBought = (user.vipBought || 0) + Math.max(1, Math.round((item.days || 7) / 7));
     targetAd.vip = true;
     targetAd.vipUntil = Math.max(targetAd.vipUntil || now, now) + item.days * 86400000;
     targetAd.maxPhotos = 6;
@@ -739,6 +739,7 @@ app.get('/api/admin/users-stats', auth, (req, res) => {
       vipBought: u.vipBought || 0,
       boostBought: u.boostBought || 0,
       boostDaysTotal: u.boostDaysTotal || 0,
+       slotsBought: u.slotsBought || 0,
       wheelSpins: u.wheelSpins || 0
     };
   });
@@ -777,8 +778,7 @@ function formatMetricBadge(score, criterion, isEl) {
     adsCat: isEl ? 'αγγ.' : 'ads',
     streakCount: isEl ? 'ημ. σειρά' : 'd. streak',
     visitDays: isEl ? 'επισκ.' : 'visits',
-    boostDaysTotal: isEl ? 'ημ. Boost' : 'd. Boost',
-    vipBought: 'VIP',
+    vipBought: isEl ? 'εβδ. VIP' : 'wk VIP',
     slotsBought: isEl ? 'θέσεις' : 'slots',
     wheelSpins: isEl ? 'περιστρ.' : 'spins'
   };
