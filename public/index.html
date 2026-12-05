@@ -17,7 +17,7 @@ body { font-family: system-ui, -apple-system, sans-serif; background: radial-gra
 .search button { background: var(--primary); color: #fff; border: none; padding: 0 20px; border-radius: 0 24px 24px 0; cursor: pointer; }
 .lang { cursor: pointer; font-weight: 600; color: #555; }
  nav { background: transparent; padding: 10px 20px; display: flex; gap: 12px; overflow-x: auto; border-bottom: 1px solid rgba(212,166,58,0.22); }
-.cat-btn { padding: 8px 16px; background: #f0f0f0; border-radius: 20px; cursor: pointer; white-space: nowrap; font-size: 14px; }
+.cat-btn { padding: 8px 16px; background: #e5ecf4; border-radius: 20px; cursor: pointer; white-space: nowrap; font-size: 14px; }
 .cat-btn.active { background: var(--primary); color: #fff; }
 .container { max-width: 1200px; margin: 20px auto; padding: 0 16px; }
 .ads-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
@@ -78,8 +78,8 @@ button.primary { background: var(--primary); color: #fff; border: none; padding:
       <button onclick="searchAds()">🔍</button>
     </div>
     <div style="display:flex; gap:6px; width:100%;">
-      <select id="filterCity" style="flex:1; padding:6px 10px; border:1px solid #ddd; border-radius:16px; font-size:13px; background:#fafafa; outline:none; min-width:0;"></select>
-      <select id="filterZone" style="flex:1; padding:6px 10px; border:1px solid #ddd; border-radius:16px; font-size:13px; background:#fafafa; outline:none; min-width:0;"><option value="">Όλες οι περιοχές</option></select>
+      <select id="filterCity" style="flex:1; padding:6px 10px; border:1px solid #ddd; border-radius:16px; font-size:13px; background:#e5ecf4; outline:none; min-width:0;"></select>
+      <select id="filterZone" style="flex:1; padding:6px 10px; border:1px solid #ddd; border-radius:16px; font-size:13px; background:#e5ecf4; outline:none; min-width:0;"><option value="">Όλες οι περιοχές</option></select>
     </div>
   </div>
         <div style="display:flex; align-items:center; gap:12px;">
@@ -276,7 +276,7 @@ function updateUserMenu() {
   const addBtn = document.getElementById('addBtn');
     if (currentUser) {
     menu.onclick = null;
-    menu.innerHTML = '<span style="display:inline-flex; flex-direction:column; align-items:center; line-height:1.15; gap:4px;"><strong style="font-size:13px; color:#222;">' + currentUser.name + '</strong><button onclick="event.stopPropagation(); showCabinet()" style="width:96px; box-sizing:border-box; background:linear-gradient(180deg, #fffdf5 0%, #f7edd0 100%); border:1px solid #d4a63a; border-radius:7px; padding:3px 4px; font-size:11.5px; font-weight:700; color:var(--primary); cursor:pointer; text-align:center; white-space:nowrap; box-shadow:0 1px 2px rgba(0,0,0,0.06);">' + (lang === 'el' ? 'γραφείο μου' : 'My office') + '</button><button onclick="event.stopPropagation(); logout()" style="width:96px; box-sizing:border-box; background:#fff; border:1px solid #d32f2f;margin-top:20px; border-radius:7px; padding:3px 4px; font-size:11.5px; font-weight:700; color:#d32f2f; cursor:pointer; text-align:center; white-space:nowrap; box-shadow:0 1px 2px rgba(0,0,0,0.05);">' + tr('logout') + '</button></span>';
+    menu.innerHTML = '<span style="display:inline-flex; flex-direction:column; align-items:center; line-height:1.15; gap:4px;"><strong style="font-size:13px; color:#222;">' + currentUser.name + '</strong><button onclick="event.stopPropagation(); showCabinet()" style="width:96px; box-sizing:border-box; background:linear-gradient(180deg, #fffdf5 0%, #f7edd0 100%); border:1px solid #d4a63a; border-radius:7px; padding:3px 4px; font-size:11.5px; font-weight:700; color:var(--primary); cursor:pointer; text-align:center; white-space:nowrap; box-shadow:0 1px 2px rgba(0,0,0,0.06);">' + (lang === 'el' ? 'γραφείο μου' : 'My office') + '</button><button onclick="event.stopPropagation(); logout()" style="width:96px; box-sizing:border-box; background:#e5ecf4; border:1px solid #d32f2f;margin-top:20px; border-radius:7px; padding:3px 4px; font-size:11.5px; font-weight:700; color:#d32f2f; cursor:pointer; text-align:center; white-space:nowrap; box-shadow:0 1px 2px rgba(0,0,0,0.05);">' + tr('logout') + '</button></span>';
     addBtn.classList.add('hidden');
   } else {
     menu.textContent = tr('login');
