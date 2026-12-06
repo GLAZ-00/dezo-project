@@ -566,7 +566,7 @@ function renderAds(list) {
   main.innerHTML = bannerHtml + `<div class="ads-grid">${list.map(ad => `
     <div class="ad-card" onclick="showAd('${ad.id}')">
       ${ad.vip ? `<div class="badge" style="top:8px; left:8px;">${tr('vip')}</div>` : ''}
-      ${(ad.promotedUntil && ad.promotedUntil > Date.now()) ? `<div class="badge" style="top:${ad.vip ? '34px' : '8px'}; left:8px; background:#1976d2;">🚀 ${lang === 'el' ? 'Προώθηση' : 'Boost'}</div>` : ''}
+      ${(ad.promotedUntil && ad.promotedUntil > Date.now()) ? `<div class="badge" style="top:${ad.vip ? '34px' : '8px'}; left:8px; background:#1976d2;">🚀</div>` : ''}
       ${ad.isExtraSlot ? `<div class="badge" style="top:${(ad.vip && ad.promotedUntil && ad.promotedUntil > Date.now()) ? '60px' : ((ad.vip || (ad.promotedUntil && ad.promotedUntil > Date.now())) ? '34px' : '8px')}; left:8px; background:#d32f2f;">➕ ${lang === 'el' ? 'Θέση' : 'Slot'}</div>` : ''}
       ${Date.now() - ad.created < 86400000 ? `<div class="badge new" style="top:8px; left:auto; right:8px;">${tr('new')}</div>` : ''}
       <img src="${ad.photos && ad.photos[0] ? ad.photos[0] : 'https://placeholder.com'}" alt="">
