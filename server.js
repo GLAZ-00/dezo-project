@@ -538,21 +538,21 @@ app.post('/api/treasure/use', auth, (req, res) => {
   const ad = ads.find(a => a.id === adId && a.userId === req.user.id);
   if (!ad) return res.status(400).json({ error: 'Select an active ad' });
 
-  const now = Date.now();
+    const now = Date.now();
   if (item.code === 'vip_21') {
     ad.vip = true;
-    ad.vipUntil = now + 21 * 86400000;
-     user.vipBought = (user.vipBought || 0) + 3;
-    } else if (item.code === 'boost_5' || item.code === 'promo_5') {
+    ad.vipUntil = Math.max(now, ad.vipUntil || 0) + 21 * 86400000;
+    user.vipBought = (user.vipBought || 0) + 3;
+  } else if (item.code === 'boost_5' || item.code === 'promo_5') {
     ad.promoted = true;
-    ad.promotedUntil = now + 5 * 86400000;
+    ad.promotedUntil = Math.max(now, ad.promotedUntil || 0) + 5 * 86400000;
     ad.created = now;
-     user.boostDaysTotal = (user.boostDaysTotal || 0) + 5;
-    } else if (item.code === 'boost_3' || item.code === 'promo_3') {
+    user.boostDaysTotal = (user.boostDaysTotal || 0) + 5;
+  } else if (item.code === 'boost_3' || item.code === 'promo_3') {
     ad.promoted = true;
-    ad.promotedUntil = now + 3 * 86400000;
+    ad.promotedUntil = Math.max(now, ad.promotedUntil || 0) + 3 * 86400000;
     ad.created = now;
-   user.boostDaysTotal = (user.boostDaysTotal || 0) + 3;
+    user.boostDaysTotal = (user.boostDaysTotal || 0) + 3;
   }
   user.treasure.splice(idx, 1);
   res.json({ ok: true, ad, treasure: user.treasure });
