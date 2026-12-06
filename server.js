@@ -562,7 +562,7 @@ const SHOP_CATALOG = {
   vip_7:    { cost: 4,  type: 'vip',   days: 7,  el: 'VIP 1 εβδομάδα (7 ημ.)', en: 'VIP 1 Week (7 days)' },
   vip_14:   { cost: 6,  type: 'vip',   days: 14, el: 'VIP 2 εβδομάδες (14 ημ.)', en: 'VIP 2 Weeks (14 days)' },
   vip_21:   { cost: 8,  type: 'vip',   days: 21, el: 'VIP 3 εβδομάδες (21 ημ.)', en: 'VIP 3 Weeks (21 days)' },
-  vip_30:   { cost: 10, type: 'vip',   days: 30, el: 'VIP 1 μήνας (30 ημ.)', en: 'VIP 1 Month (30 days)' },
+  vip_30: { cost: 10, type: 'vip',   days: 28, el: 'VIP 4 εβδομάδες (28 ημ.)', en: 'VIP 4 Weeks' },
   boost_1:  { cost: 1,  type: 'boost', days: 1,  el: 'Προώθηση 1 ημέρας', en: '1-Day Boost' },
   boost_3:  { cost: 2,  type: 'boost', days: 3,  el: 'Προώθηση 3 ημερών', en: '3-Day Boost' },
   boost_5:  { cost: 3,  type: 'boost', days: 5,  el: 'Προώθηση 5 ημερών', en: '5-Day Boost' },
