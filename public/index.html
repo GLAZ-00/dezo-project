@@ -2127,6 +2127,7 @@ async function openRaffleAdmin() {
   if (curRaffle.topLimit) document.getElementById('rfTopLimit').value = String(curRaffle.topLimit);
   renderRaffleStatsList();
 }
+ 
 function renderRaffleStatsList() {
   const isEl = lang === 'el';
   const listEl = document.getElementById('raffleUsersList');
@@ -2187,7 +2188,7 @@ async function syncLiveRaffleBanner() {
         <div style="position:relative; width:${sqSz}; height:${sqSz}; flex-shrink:0; border-radius:9px; overflow:hidden; background:linear-gradient(135deg, #fffdf7 0%, #f6eed9 100%); border:1px solid #d4a63a; box-sizing:border-box; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:6px;">
           <div style="font-size:${isMob ? '12px' : '18px'}; font-weight:900; color:#15803d; margin-bottom:4px;">${isEl ? 'ΔΕΖΩ.gr' : 'DEZO.gr'}</div>
           <div style="font-size:${isMob ? '9px' : '12.5px'}; font-weight:700; color:#9a6f16; line-height:1.25;">${isEl ? 'Με εμάς είναι<br>ενδιαφέρον και κερδοφόρο!' : 'With us it’s<br>interesting and profitable!'}</div>
-            <video id="homeVid1" src="/VID_20261208_215823.mp4" preload="auto" autoplay loop muted playsinline style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; z-index:1;"></video>
+            <video id="homeVid1" src="" preload="auto" autoplay loop muted playsinline style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:none; z-index:1;"></video>
         </div>
         <div style="color:#d4a63a; font-weight:900; font-size:${isMob ? '12px' : '18px'}; flex-shrink:0; line-height:1;">➔</div>
         <div style="position:relative; width:${sqSz}; height:${sqSz}; flex-shrink:0; border-radius:9px; overflow:hidden; background:linear-gradient(135deg, #fffdf7 0%, #f6eed9 100%); border:1px solid #d4a63a; box-sizing:border-box; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:6px;">
