@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="el">
 <head>
@@ -151,7 +152,7 @@ button.primary { background: var(--primary); color: #fff; border: none; padding:
 <div class="modal" id="adModal">
   <div class="modal-content" id="adDetail"></div>
 </div>
- 
+
 <script>
 const API = '';
 let lang = 'el';
@@ -160,7 +161,7 @@ let currentUser = JSON.parse(localStorage.getItem('dezo_user') || 'null');
 let categories = [];
 let currentAds = [];
 
- const t = {
+const t = {
   el: {
     tagline: 'Μια Δεύτερη Ζωή<br>για τα πράγματά σας',
     search: 'Αναζήτηση...',
@@ -1094,7 +1095,7 @@ async function showCabinet() {
     currentUser.dcHistory = st.dcHistory || [];
     localStorage.setItem('dezo_user', JSON.stringify(currentUser));
   } catch (e) {}
-  document.getElementById('cabinetFooter').style.display =
+  document.getElementById('cabinetFooter').style.display = 'flex';
   const allMyAds = await api('/api/my-ads');
   const myAds = allMyAds.filter(a => !a.status || a.status === 'active');
   const isAdmin = currentUser.email === 'admin@dezo.gr' || currentUser.name?.trim().toUpperCase() === 'ALEX';
@@ -1106,7 +1107,7 @@ async function showCabinet() {
 
   document.getElementById('mainContent').innerHTML = `
                  <div id="cabinetTopBanner" style="position:relative; display:flex; align-items:center; gap:${window.innerWidth <= 600 ? '4px' : '10px'}; background:linear-gradient(135deg, #ffffff 0%, #fffdf7 100%); border:1px solid #d4a63a; box-shadow:0 2px 8px rgba(212,166,58,0.14); border-radius:12px; height:${window.innerWidth <= 600 ? '128px' : '268px'}; margin-top:${window.innerWidth <= 600 ? '0px' : '-11px'}; padding:3px; margin-bottom:${window.innerWidth <= 600 ? '14px' : '12px'}; box-sizing:border-box; overflow:hidden;">
-              <style>@keyframes cabFilm35{to{background-position-x:${window.innerWidth <= 600 ? '120px' : '260px'}}}@keyframes filmGrain{0%{transform:translate(0,0)}25%{transform:translate(-18px,14px)}50%{transform:translate(22px,-16px)}75%{transform:translate(-12px,-20px)}}.cab-film-frame{background:#4e4b47;background-image:linear-gradient(90deg,transparent 0 10px,#9c9892 10px 26px,transparent 26px 37px),linear-gradient(90deg,transparent 0 10px,#9c9892 10px 26px,transparent 26px 37px),linear-gradient(180deg,#161514 0 28px,transparent 28px calc(100% - 28px),#161514 calc(100% - 28px)),linear-gradient(90deg,#161514 0 16px,transparent 16px 100%),radial-gradient(circle,#78746e,#3a3835);background-size:${window.innerWidth <= 600 ? '20px 8px,20px 8px,100% 100%,120px 100%,100% 100%' : '37px 16px,37px 16px,100% 100%,260px 100%,100% 100%'};background-position:0 6px,0 calc(100% - 6px),0 0,0 0,0 0;background-repeat:repeat-x,repeat-x,no-repeat,repeat-x,no-repeat;animation:cabFilm35 1s linear infinite;text-shadow:0 1px 4px rgba(0,0,0,.95),0 0 10px rgba(0,0,0,.9)}.cab-film-frame::after{content:'';position:absolute;inset:-24px;pointer-events:none;background:radial-gradient(circle at 28% 34%,rgba(255,255,255,.32) 0 1.2px,transparent 1.5px),radial-gradient(circle at 72% 64%,rgba(255,255,255,.28) 0 1px,transparent 1.3px),radial-gradient(circle at 61% 29%,rgba(255,255,255,.14) 0 22px,transparent 48px),linear-gradient(112deg,transparent 49.4%,rgba(255,255,255,.22) 49.7%,transparent 50.1%);background-size:140px 140px,110px 110px,220px 220px,190px 190px;animation:filmGrain .45s steps(1) infinite}</style><div class="cab-film-frame" style="position:relative; width:${window.innerWidth <= 600 ? '120px' : '260px'}; height:${window.innerWidth <= 600 ? '120px' : '260px'}; flex-shrink:0; border-radius:9px; overflow:hidden; border:1px solid #d4a63a; box-shadow:inset 0 0 18px rgba(0,0,0,.6); box-sizing:border-box; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:18px 10px; text-align:center;">
+              <style>@keyframes cabFilm35{0%{background-position-x:0}100%{background-position-x:100%}}.cab-film-frame{background-color:#262523;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='260' height='260' viewBox='0 0 260 260'%3E%3Cdefs%3E%3CradialGradient id='g' cx='50%25' cy='50%25' r='65%25'%3E%3Cstop offset='0%25' stop-color='%23575551' stop-opacity='.55'/%3E%3Cstop offset='100%25' stop-color='%23191817' stop-opacity='.85'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='260' height='260' fill='%232e2d2b'/%3E%3Crect x='8' y='34' width='232' height='192' rx='5' fill='url(%23g)'/%3E%3Crect x='240' y='32' width='20' height='196' fill='%23121110'/%3E%3Crect y='0' width='260' height='32' fill='%23121110'/%3E%3Crect y='228' width='260' height='32' fill='%23121110'/%3E%3Cline x1='0' y1='32.5' x2='260' y2='32.5' stroke='%23fff' stroke-opacity='.18'/%3E%3Cline x1='0' y1='227.5' x2='260' y2='227.5' stroke='%23fff' stroke-opacity='.18'/%3E%3Cg fill='%238c8984' fill-opacity='.65'%3E%3Crect x='10' y='7' width='16' height='18' rx='4'/%3E%3Crect x='47' y='7' width='16' height='18' rx='4'/%3E%3Crect x='84' y='7' width='16' height='18' rx='4'/%3E%3Crect x='121' y='7' width='16' height='18' rx='4'/%3E%3Crect x='158' y='7' width='16' height='18' rx='4'/%3E%3Crect x='195' y='7' width='16' height='18' rx='4'/%3E%3Crect x='232' y='7' width='16' height='18' rx='4'/%3E%3Crect x='10' y='235' width='16' height='18' rx='4'/%3E%3Crect x='47' y='235' width='16' height='18' rx='4'/%3E%3Crect x='84' y='235' width='16' height='18' rx='4'/%3E%3Crect x='121' y='235' width='16' height='18' rx='4'/%3E%3Crect x='158' y='235' width='16' height='18' rx='4'/%3E%3Crect x='195' y='235' width='16' height='18' rx='4'/%3E%3Crect x='232' y='235' width='16' height='18' rx='4'/%3E%3C/g%3E%3Cg stroke='%23fff' stroke-opacity='.24' stroke-width='.9'%3E%3Cline x1='42' y1='34' x2='42' y2='226'/%3E%3Cline x1='118' y1='34' x2='118' y2='185'/%3E%3Cline x1='123' y1='60' x2='123' y2='226'/%3E%3Cline x1='188' y1='34' x2='188' y2='226'/%3E%3C/g%3E%3Cg fill='%23fff' fill-opacity='.35'%3E%3Ccircle cx='35' cy='92' r='1.1'/%3E%3Ccircle cx='78' cy='154' r='.9'/%3E%3Ccircle cx='146' cy='76' r='1.2'/%3E%3Ccircle cx='172' cy='178' r='.8'/%3E%3Ccircle cx='212' cy='115' r='1'/%3E%3C/g%3E%3C/svg%3E");background-size:100% 100%;background-repeat:repeat-x;animation:cabFilm35 1s linear infinite;text-shadow:0 1px 4px rgba(0,0,0,.92),0 0 10px rgba(0,0,0,.85);}</style><div class="cab-film-frame" style="position:relative; width:${window.innerWidth <= 600 ? '120px' : '260px'}; height:${window.innerWidth <= 600 ? '120px' : '260px'}; flex-shrink:0; border-radius:9px; overflow:hidden; border:1px solid #d4a63a; box-shadow:inset 0 0 18px rgba(0,0,0,.7); box-sizing:border-box; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:18px 10px; text-align:center;">
           <div style="font-size:${window.innerWidth <= 600 ? '12px' : '18px'}; font-weight:900; color:#15803d; margin-bottom:4px;">${lang === 'el' ? 'ΔΕΖΩ.gr' : 'DEZO.gr'}</div>
           <div style="font-size:${window.innerWidth <= 600 ? '9px' : '12.5px'}; font-weight:700; color:#9a6f16; line-height:1.25;">${lang === 'el' ? 'Με εμάς είναι<br>ενδιαφέρον και κερδοφόρο!' : 'With us it’s<br>interesting and profitable!'}</div>
            <video id="cabVid1" src="/VID_20261207_165036.mp4" preload="auto" autoplay muted playsinline onended="this.style.display='none'; const v2=document.getElementById('cabVid2'); if(v2){v2.style.display='block'; v2.currentTime=0; v2.play().catch(()=>{});}" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; z-index:1;"></video>
